@@ -15,25 +15,21 @@ import { importProvidersFrom } from "@angular/core";
 import { provideAnimations } from "@angular/platform-browser/animations";
 import { CandleMemorialComponent } from "./app/components/candle-memorial/candle-memorial.component";
 import { provideHttpClient } from "@angular/common/http";
-import { DesignStoneGoldComponent } from "./app/redesigns/design-stone-gold/design-stone-gold.component";
+import { DesignCombinedComponent } from "./app/redesigns/design-combined/design-combined.component";
 import { DesignCandlelightComponent } from "./app/redesigns/design-candlelight/design-candlelight.component";
-import { DesignHeritageComponent } from "./app/redesigns/design-heritage/design-heritage.component";
 import { DesignId, DesignSwitcherComponent } from "./app/redesigns/design-switcher/design-switcher.component";
 
 const QUERY_TO_DESIGN: Record<string, DesignId> = {
-  "1": "stone-gold",
-  "stone-gold": "stone-gold",
+  "1": "combined",
+  combined: "combined",
   "2": "candlelight",
-  "candlelight": "candlelight",
-  "3": "heritage",
-  "heritage": "heritage",
+  candlelight: "candlelight",
 };
 
 const DESIGN_TO_QUERY: Record<DesignId, string | null> = {
   original: null,
-  "stone-gold": "1",
+  combined: "1",
   candlelight: "2",
-  heritage: "3",
 };
 
 @Component({
@@ -50,9 +46,8 @@ const DESIGN_TO_QUERY: Record<DesignId, string | null> = {
     StoriesComponent,
     FooterComponent,
     CandleMemorialComponent,
-    DesignStoneGoldComponent,
+    DesignCombinedComponent,
     DesignCandlelightComponent,
-    DesignHeritageComponent,
     DesignSwitcherComponent,
   ],
   template: `
@@ -68,9 +63,8 @@ const DESIGN_TO_QUERY: Record<DesignId, string | null> = {
       <app-footer></app-footer>
     </ng-container>
 
-    <app-design-stone-gold *ngIf="activeDesign === 'stone-gold'"></app-design-stone-gold>
+    <app-design-combined *ngIf="activeDesign === 'combined'"></app-design-combined>
     <app-design-candlelight *ngIf="activeDesign === 'candlelight'"></app-design-candlelight>
-    <app-design-heritage *ngIf="activeDesign === 'heritage'"></app-design-heritage>
 
     <app-design-switcher [activeDesign]="activeDesign" (selectDesign)="onSelectDesign($event)"></app-design-switcher>
   `,

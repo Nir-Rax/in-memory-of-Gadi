@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { CommonModule } from "@angular/common";
 
-export type DesignId = "original" | "stone-gold" | "candlelight" | "heritage";
+export type DesignId = "original" | "combined" | "candlelight";
 
 export interface DesignOption {
   id: DesignId;
@@ -51,7 +51,7 @@ export interface DesignOption {
         (click)="minimized = false"
         title="פתח בורר עיצובים"
       >
-        <span>עיצובים (3)</span>
+        <span>עיצובים (2)</span>
       </button>
 
       <div class="ds-pill-bar" *ngIf="!minimized">
@@ -341,28 +341,20 @@ export class DesignSwitcherComponent {
 
   readonly previewOptions: DesignOption[] = [
     {
-      id: "stone-gold",
+      id: "combined",
       shortNum: "1",
-      label: "עיצוב 1 · אבן ואור",
-      shortLabel: "אבן ואור",
-      subtitle: "אבן ירושלמית חמה וזהב",
-      swatch: "linear-gradient(135deg, #f6f2ea 50%, #9c7b49 50%)",
+      label: "עיצוב משולב · לייאאוט מקורי באור נר",
+      shortLabel: "משולב",
+      subtitle: "הלייאאוט המקורי בצבעי ועימוד נר בלילה",
+      swatch: "linear-gradient(135deg, #1b2433 50%, #e2a753 50%)",
     },
     {
       id: "candlelight",
       shortNum: "2",
-      label: "עיצוב 2 · נר בלילה",
+      label: "נר בלילה",
       shortLabel: "נר בלילה",
       subtitle: "כהה, מרגש ואור נרות",
       swatch: "linear-gradient(135deg, #0c1017 50%, #e2a753 50%)",
-    },
-    {
-      id: "heritage",
-      shortNum: "3",
-      label: "עיצוב 3 · מורשת וגבורה",
-      shortLabel: "מורשת וגבורה",
-      subtitle: "עיתונאי נקי בגווני מג״ב",
-      swatch: "linear-gradient(135deg, #ffffff 50%, #354f42 50%)",
     },
   ];
 
