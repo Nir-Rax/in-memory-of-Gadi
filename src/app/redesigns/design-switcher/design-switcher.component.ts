@@ -98,16 +98,16 @@ export interface DesignOption {
   `,
   styles: [
     `
-      /* Discreet stealth buttons tucked on the bottom-left edge of the original site */
+      /* Discreet subtle buttons placed near top-left (below navbar) on the original site */
       .ds-hidden-dock {
         position: fixed;
-        left: 8px;
-        bottom: 14px;
+        left: 12px;
+        top: 84px;
         z-index: 2100;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         gap: 6px;
-        opacity: 0.16;
+        opacity: 0.42;
         transition: opacity 0.25s ease;
       }
 
@@ -118,25 +118,26 @@ export interface DesignOption {
 
       .ds-stealth-btn {
         position: relative;
-        width: 24px;
-        height: 24px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
         border: 1px solid rgba(51, 51, 51, 0.35);
-        background: rgba(255, 255, 255, 0.72);
-        color: #333;
+        background: rgba(255, 255, 255, 0.86);
+        color: #222;
         font-family: "Heebo", Arial, sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 0;
         cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
       }
 
       .ds-stealth-btn:hover {
-        transform: scale(1.12);
+        transform: scale(1.1);
         background: #222;
         color: #fff;
         border-color: #222;
@@ -144,9 +145,9 @@ export interface DesignOption {
 
       .ds-stealth-tip {
         position: absolute;
-        left: 32px;
-        top: 50%;
-        transform: translateY(-50%) translateX(-4px);
+        left: 0;
+        top: 36px;
+        transform: translateY(-4px);
         background: rgba(24, 28, 34, 0.94);
         color: #fff;
         font-size: 12px;
@@ -162,13 +163,13 @@ export interface DesignOption {
 
       .ds-stealth-btn:hover .ds-stealth-tip {
         opacity: 1;
-        transform: translateY(-50%) translateX(0);
+        transform: translateY(0);
       }
 
-      /* Slim centered floating pill bar while inspecting a new design */
+      /* Slim centered floating pill bar near top while inspecting a new design */
       .ds-preview-dock {
         position: fixed;
-        bottom: 14px;
+        top: 82px;
         left: 50%;
         transform: translateX(-50%);
         z-index: 2100;
@@ -306,9 +307,12 @@ export interface DesignOption {
 
       @media (max-width: 720px) {
         .ds-hidden-dock {
-          opacity: 0.24;
-          left: 6px;
-          bottom: 10px;
+          opacity: 0.55;
+          left: 8px;
+          top: 78px;
+        }
+        .ds-preview-dock {
+          top: 76px;
         }
         .ds-pill-bar {
           flex-wrap: wrap;
