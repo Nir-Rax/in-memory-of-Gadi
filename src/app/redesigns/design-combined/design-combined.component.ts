@@ -13,7 +13,37 @@ import { Candle } from "../../interfaces/candle.interface";
   imports: [CommonModule, FormsModule],
   template: `
     <div class="cb-root" dir="rtl">
-      <!-- Navbar (Original structure: brand, Facebook link, nav items — Candlelight dark/amber styling) -->
+      <!-- Shared SVG Filters & Gradients for Deep Espresso Candlelit Parchment -->
+      <svg class="cb-svg-defs" width="0" height="0" aria-hidden="true">
+        <defs>
+          <filter id="cb-espresso-edge" x="-8%" y="-8%" width="116%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.029" numOctaves="5" seed="19" result="edgeNoise" />
+            <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="12" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+
+          <filter id="cb-espresso-edge-tall" x="-6%" y="-6%" width="112%" height="112%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="5" seed="23" result="edgeNoiseTall" />
+            <feDisplacementMap in="SourceGraphic" in2="edgeNoiseTall" scale="14" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+
+          <filter id="cb-espresso-grain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="14" result="noise" />
+            <feDiffuseLighting in="noise" lighting-color="#e5be84" surfaceScale="1.35">
+              <feDistantLight azimuth="50" elevation="58" />
+            </feDiffuseLighting>
+            <feColorMatrix type="saturate" values="0.38" />
+          </filter>
+
+          <radialGradient id="cb-espresso-deep-grad" cx="50%" cy="44%" r="68%">
+            <stop offset="0%" stop-color="#2F2218" />
+            <stop offset="46%" stop-color="#1E1610" />
+            <stop offset="82%" stop-color="#130E0A" />
+            <stop offset="100%" stop-color="#0C0907" />
+          </radialGradient>
+        </defs>
+      </svg>
+
+      <!-- Navbar (Original structure: brand, Facebook link, nav items — Deep Espresso styling) -->
       <header class="cb-navbar" [class.scrolled]="isScrolled">
         <div class="cb-container cb-nav-inner">
           <div class="cb-nav-right">
@@ -52,7 +82,7 @@ import { Candle } from "../../interfaces/candle.interface";
         </div>
       </header>
 
-      <!-- Hero Section (Original 2-column layout with iconic pop-out circular portrait, in Candlelight palette) -->
+      <!-- Hero Section (Original 2-column layout with iconic pop-out circular portrait, in Deep Espresso palette) -->
       <section id="cb-hero" class="cb-hero">
         <div class="cb-hero-glow" aria-hidden="true"></div>
         <div class="cb-container cb-hero-grid">
@@ -74,14 +104,30 @@ import { Candle } from "../../interfaces/candle.interface";
         </div>
       </section>
 
-      <!-- About Section (Original staggered diagonal 2-block layout in Candlelight dark/amber tones) -->
+      <!-- About Section (Original staggered diagonal 2-block layout on Deep Espresso Candlelit Parchment) -->
       <section id="cb-about" class="cb-section cb-about-section">
         <div class="cb-container">
           <div class="cb-about-stagger">
             <div class="cb-about-slot cb-slot-right">
               <div class="cb-parchment-card">
-                <div class="cb-card-accent" aria-hidden="true"></div>
-                <p>{{ content.aboutParagraphs[0] }}</p>
+                <svg class="cb-parchment-svg" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
+                  <g filter="url(#cb-espresso-edge)">
+                    <path
+                      d="M15,16 Q115,8 202,13 Q295,18 385,14 Q391,130 386,246 Q285,252 198,247 Q105,242 14,248 Q8,132 15,16 Z"
+                      fill="url(#cb-espresso-deep-grad)"
+                    />
+                    <path
+                      d="M15,16 Q115,8 202,13 Q295,18 385,14 Q391,130 386,246 Q285,252 198,247 Q105,242 14,248 Q8,132 15,16 Z"
+                      fill="#ecc78a"
+                      opacity="0.16"
+                      filter="url(#cb-espresso-grain)"
+                    />
+                  </g>
+                </svg>
+                <div class="cb-parchment-content">
+                  <div class="cb-card-accent" aria-hidden="true"></div>
+                  <p>{{ content.aboutParagraphs[0] }}</p>
+                </div>
               </div>
             </div>
 
@@ -90,8 +136,24 @@ import { Candle } from "../../interfaces/candle.interface";
 
             <div class="cb-about-slot cb-slot-left">
               <div class="cb-parchment-card">
-                <div class="cb-card-accent" aria-hidden="true"></div>
-                <p>{{ content.aboutParagraphs[1] }}</p>
+                <svg class="cb-parchment-svg" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
+                  <g filter="url(#cb-espresso-edge)">
+                    <path
+                      d="M14,15 Q110,19 205,12 Q302,7 386,15 Q392,128 385,245 Q292,251 196,246 Q98,252 15,245 Q9,134 14,15 Z"
+                      fill="url(#cb-espresso-deep-grad)"
+                    />
+                    <path
+                      d="M14,15 Q110,19 205,12 Q302,7 386,15 Q392,128 385,245 Q292,251 196,246 Q98,252 15,245 Q9,134 14,15 Z"
+                      fill="#ecc78a"
+                      opacity="0.16"
+                      filter="url(#cb-espresso-grain)"
+                    />
+                  </g>
+                </svg>
+                <div class="cb-parchment-content">
+                  <div class="cb-card-accent" aria-hidden="true"></div>
+                  <p>{{ content.aboutParagraphs[1] }}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -172,20 +234,36 @@ import { Candle } from "../../interfaces/candle.interface";
         </div>
       </section>
 
-      <!-- Battle Story Section (Original single cohesive flowing narrative sheet, in Candlelight palette) -->
+      <!-- Battle Story Section (Original single cohesive flowing narrative sheet on Deep Espresso Candlelit Parchment) -->
       <section id="cb-battle-story" class="cb-section cb-section-deep">
         <div class="cb-container">
           <div class="cb-story-sheet">
-            <h2 class="cb-section-title cb-story-title">סיפור הגבורה</h2>
-            <div class="cb-story-divider" aria-hidden="true"></div>
+            <svg class="cb-parchment-svg" viewBox="0 0 800 900" preserveAspectRatio="none" aria-hidden="true">
+              <g filter="url(#cb-espresso-edge-tall)">
+                <path
+                  d="M22,22 Q210,12 402,19 Q605,25 778,18 Q786,230 780,452 Q788,680 779,878 Q590,887 398,880 Q205,874 20,882 Q13,670 21,448 Q12,225 22,22 Z"
+                  fill="url(#cb-espresso-deep-grad)"
+                />
+                <path
+                  d="M22,22 Q210,12 402,19 Q605,25 778,18 Q786,230 780,452 Q788,680 779,878 Q590,887 398,880 Q205,874 20,882 Q13,670 21,448 Q12,225 22,22 Z"
+                  fill="#ecc78a"
+                  opacity="0.15"
+                  filter="url(#cb-espresso-grain)"
+                />
+              </g>
+            </svg>
+            <div class="cb-parchment-content">
+              <h2 class="cb-section-title cb-story-title">סיפור הגבורה</h2>
+              <div class="cb-story-divider" aria-hidden="true"></div>
 
-            <div class="cb-story-body">
-              <p *ngFor="let ch of content.battleChapters">{{ ch.text }}</p>
-            </div>
+              <div class="cb-story-body">
+                <p *ngFor="let ch of content.battleChapters">{{ ch.text }}</p>
+              </div>
 
-            <div class="cb-medal-callout">
-              <span class="cb-medal-icon" aria-hidden="true"><i class="fas fa-award"></i></span>
-              <p>{{ content.medalCitation }}</p>
+              <div class="cb-medal-callout">
+                <span class="cb-medal-icon" aria-hidden="true"><i class="fas fa-award"></i></span>
+                <p>{{ content.medalCitation }}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -295,21 +373,30 @@ import { Candle } from "../../interfaces/candle.interface";
   styles: [
     `
       .cb-root {
-        --cb-bg: #0c1017;
-        --cb-bg-deep: #090c11;
-        --cb-surface: #141a24;
-        --cb-surface-warm: #191f2a;
+        --cb-bg: #0e0b09;
+        --cb-bg-deep: #0a0806;
+        --cb-surface: #18120e;
+        --cb-surface-warm: #211912;
         --cb-amber: #e2a753;
-        --cb-amber-soft: rgba(226, 167, 83, 0.24);
-        --cb-text: #f1ece3;
-        --cb-muted: #a9b1be;
-        --cb-border: rgba(241, 236, 227, 0.11);
-        font-family: "Assistant", "Heebo", "Segoe UI", Arial, sans-serif;
+        --cb-amber-soft: rgba(190, 134, 78, 0.28);
+        --cb-heading: #e8cea2;
+        --cb-text: #e0d6c8;
+        --cb-muted: #a69888;
+        --cb-border: rgba(224, 214, 200, 0.11);
+        font-family: "Segoe UI", "Arial Hebrew", Arial, sans-serif;
         background-color: var(--cb-bg);
         color: var(--cb-text);
         min-height: 100vh;
         text-align: right;
         line-height: 1.75;
+      }
+
+      .cb-svg-defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+        overflow: hidden;
       }
 
       .cb-container {
@@ -324,16 +411,16 @@ import { Candle } from "../../interfaces/candle.interface";
         position: fixed;
         inset: 0 0 auto 0;
         z-index: 900;
-        background: rgba(12, 16, 23, 0.84);
+        background: rgba(14, 11, 9, 0.86);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(241, 236, 227, 0.08);
+        border-bottom: 1px solid rgba(224, 214, 200, 0.08);
         transition: background-color 0.25s ease, box-shadow 0.25s ease;
       }
 
       .cb-navbar.scrolled {
-        background: rgba(10, 14, 20, 0.96);
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+        background: rgba(11, 8, 6, 0.96);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
       }
 
       .cb-nav-inner {
@@ -355,8 +442,7 @@ import { Candle } from "../../interfaces/candle.interface";
         align-items: center;
         gap: 10px;
         text-decoration: none;
-        color: #f8f4ec;
-        font-family: "Frank Ruhl Libre", serif;
+        color: var(--cb-heading);
         font-weight: 700;
         font-size: 1.4rem;
       }
@@ -379,7 +465,7 @@ import { Candle } from "../../interfaces/candle.interface";
 
       .cb-nav-links a {
         text-decoration: none;
-        color: rgba(241, 236, 227, 0.82);
+        color: rgba(224, 214, 200, 0.84);
         font-size: 1rem;
         font-weight: 500;
         transition: color 0.2s ease;
@@ -390,7 +476,7 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-nav-links a.cb-nav-candle {
-        color: #0c1017;
+        color: #0e0b09;
         background: var(--cb-amber);
         padding: 6px 16px;
         border-radius: 999px;
@@ -399,11 +485,11 @@ import { Candle } from "../../interfaces/candle.interface";
 
       .cb-nav-links a.cb-nav-candle:hover {
         background: #f0be74;
-        color: #0c1017;
+        color: #0e0b09;
       }
 
       .cb-fb {
-        color: rgba(241, 236, 227, 0.85);
+        color: rgba(224, 214, 200, 0.85);
         font-size: 1.45rem;
         line-height: 1;
         transition: color 0.2s ease;
@@ -446,7 +532,7 @@ import { Candle } from "../../interfaces/candle.interface";
         left: 22%;
         width: 560px;
         height: 520px;
-        background: radial-gradient(circle, rgba(226, 167, 83, 0.14) 0%, rgba(226, 167, 83, 0.03) 45%, transparent 72%);
+        background: radial-gradient(circle, rgba(190, 134, 78, 0.14) 0%, rgba(190, 134, 78, 0.03) 45%, transparent 72%);
         pointer-events: none;
       }
 
@@ -459,18 +545,18 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-hero-title {
-        font-family: "Frank Ruhl Libre", serif;
-        font-size: clamp(2.8rem, 5vw, 4.1rem);
+        font-size: clamp(2.6rem, 4.8vw, 3.8rem);
         font-weight: 700;
-        color: #f8f4ec;
+        color: var(--cb-heading);
+        text-shadow: 0 2px 18px rgba(190, 134, 78, 0.09);
         margin: 0 0 20px;
-        line-height: 1.12;
+        line-height: 1.15;
       }
 
       .cb-hero-subtitle {
-        font-size: 1.35rem;
+        font-size: 1.32rem;
         line-height: 1.75;
-        color: #c9cfd9;
+        color: #d2c6b6;
         margin: 0 0 28px;
         max-width: 580px;
       }
@@ -481,8 +567,7 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-hero-years {
-        font-family: "Frank Ruhl Libre", serif;
-        font-size: 1.35rem;
+        font-size: 1.32rem;
         font-weight: 700;
         color: var(--cb-amber);
         margin: 0 0 4px;
@@ -510,9 +595,9 @@ import { Candle } from "../../interfaces/candle.interface";
         width: 370px;
         height: 370px;
         border-radius: 50%;
-        background: radial-gradient(circle at 50% 38%, #222c3d 0%, #121824 72%, #0e131d 100%);
-        border: 1.5px solid rgba(226, 167, 83, 0.38);
-        box-shadow: 0 0 65px rgba(226, 167, 83, 0.16), inset 0 0 36px rgba(226, 167, 83, 0.08);
+        background: radial-gradient(circle at 50% 38%, #2e2218 0%, #19120d 72%, #0e0b09 100%);
+        border: 1.5px solid rgba(190, 134, 78, 0.36);
+        box-shadow: 0 0 65px rgba(190, 134, 78, 0.14), inset 0 0 36px rgba(190, 134, 78, 0.08);
         display: flex;
         align-items: flex-end;
         justify-content: center;
@@ -522,7 +607,7 @@ import { Candle } from "../../interfaces/candle.interface";
         position: absolute;
         inset: -14px;
         border-radius: 50%;
-        border: 1px dashed rgba(226, 167, 83, 0.24);
+        border: 1px dashed rgba(190, 134, 78, 0.24);
         pointer-events: none;
       }
 
@@ -533,7 +618,7 @@ import { Candle } from "../../interfaces/candle.interface";
         object-fit: contain;
         object-position: bottom center;
         transform: translateY(-2px);
-        filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
+        filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.58));
         clip-path: inset(-30% 0 0 0 round 0 0 185px 185px);
       }
 
@@ -549,15 +634,15 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-section-title {
-        font-family: "Frank Ruhl Libre", serif;
-        font-size: clamp(2rem, 3.4vw, 2.75rem);
+        font-size: clamp(1.9rem, 3.2vw, 2.55rem);
         font-weight: 700;
-        color: #f8f4ec;
+        color: var(--cb-heading);
+        text-shadow: 0 2px 18px rgba(190, 134, 78, 0.09);
         text-align: center;
         margin: 0 0 38px;
       }
 
-      /* About — Original Staggered Diagonal 2-Block Composition */
+      /* About — Original Staggered Diagonal 2-Block Composition on Deep Espresso Candlelit Parchment */
       .cb-about-section {
         padding-top: 40px;
       }
@@ -571,25 +656,49 @@ import { Candle } from "../../interfaces/candle.interface";
 
       .cb-parchment-card {
         position: relative;
-        background: linear-gradient(150deg, #171e2b 0%, #121721 100%);
-        border: 1px solid rgba(226, 167, 83, 0.22);
-        border-radius: 18px;
-        padding: 36px 38px;
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+        isolation: isolate;
+        padding: 44px 46px;
+        color: #e0d6c8;
+      }
+
+      .cb-parchment-card::before,
+      .cb-story-sheet::before {
+        content: "";
+        position: absolute;
+        inset: -18px;
+        z-index: -2;
+        background: radial-gradient(ellipse at 50% 48%, rgba(190, 134, 78, 0.06), transparent 68%);
+        pointer-events: none;
+      }
+
+      .cb-parchment-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: visible;
+        pointer-events: none;
+        filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.55));
+      }
+
+      .cb-parchment-content {
+        position: relative;
+        z-index: 1;
       }
 
       .cb-card-accent {
         width: 44px;
         height: 2px;
-        background: var(--cb-amber);
+        background: linear-gradient(270deg, rgba(226, 167, 83, 0.72), transparent);
         margin-bottom: 18px;
       }
 
       .cb-parchment-card p {
         margin: 0;
-        font-size: 1.18rem;
+        font-size: 1.16rem;
         line-height: 1.9;
-        color: #ded7cc;
+        color: #e0d6c8;
       }
 
       /* Gallery — Original 3-column desktop grid + collapsible mobile */
@@ -669,8 +778,8 @@ import { Candle } from "../../interfaces/candle.interface";
         padding: 12px;
         border-radius: 16px;
         background: var(--cb-surface);
-        border: 1px solid rgba(226, 167, 83, 0.22);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(190, 134, 78, 0.22);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       }
 
       .cb-video-aspect {
@@ -688,19 +797,21 @@ import { Candle } from "../../interfaces/candle.interface";
         height: 100%;
       }
 
-      /* Battle Story — Original cohesive single-sheet narrative flow */
+      /* Battle Story — Original cohesive single-sheet narrative flow on Deep Espresso Candlelit Parchment */
       .cb-story-sheet {
-        max-width: 920px;
+        position: relative;
+        isolation: isolate;
+        max-width: 940px;
         margin: 0 auto;
-        background: linear-gradient(180deg, #161d29 0%, #121722 100%);
-        border: 1px solid rgba(226, 167, 83, 0.22);
-        border-radius: 20px;
-        padding: 52px 56px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        padding: 64px 68px;
+        color: #e0d6c8;
       }
 
       .cb-story-title {
         margin-bottom: 16px;
+        color: #e8cea2;
+        font-weight: 800;
+        text-shadow: 0 2px 18px rgba(190, 134, 78, 0.09);
       }
 
       .cb-story-divider {
@@ -708,13 +819,13 @@ import { Candle } from "../../interfaces/candle.interface";
         height: 2px;
         background: var(--cb-amber);
         margin: 0 auto 34px;
-        opacity: 0.85;
+        opacity: 0.78;
       }
 
       .cb-story-body p {
-        font-size: 1.16rem;
+        font-size: 1.14rem;
         line-height: 1.92;
-        color: #d6dce5;
+        color: #e0d6c8;
         margin: 0 0 22px;
       }
 
@@ -723,10 +834,10 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-medal-callout {
-        margin-top: 32px;
+        margin-top: 34px;
         padding: 22px 26px;
-        border-radius: 14px;
-        background: rgba(226, 167, 83, 0.1);
+        border-radius: 12px;
+        background: rgba(190, 134, 78, 0.09);
         border-right: 3px solid var(--cb-amber);
         display: flex;
         align-items: center;
@@ -741,15 +852,15 @@ import { Candle } from "../../interfaces/candle.interface";
 
       .cb-medal-callout p {
         margin: 0;
-        font-family: "Frank Ruhl Libre", serif;
-        font-size: 1.25rem;
+        font-size: 1.18rem;
+        font-weight: 600;
         line-height: 1.65;
-        color: #f8f4ec;
+        color: var(--cb-heading);
       }
 
       /* Candle Sanctuary (Candlelight candle wall & pagination) */
       .cb-sanctuary {
-        background: radial-gradient(circle at 50% 0%, rgba(226, 167, 83, 0.09), transparent 55%), var(--cb-bg);
+        background: radial-gradient(circle at 50% 0%, rgba(190, 134, 78, 0.08), transparent 55%), var(--cb-bg);
       }
 
       .cb-candle-head {
@@ -793,7 +904,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-form input,
       .cb-form textarea {
         width: 100%;
-        background: #0d121a;
+        background: #0e0b09;
         border: 1px solid var(--cb-border);
         border-radius: 10px;
         padding: 12px 14px;
@@ -810,7 +921,7 @@ import { Candle } from "../../interfaces/candle.interface";
 
       .cb-btn-amber {
         background: var(--cb-amber);
-        color: #0c1017;
+        color: #0e0b09;
         border: 1px solid var(--cb-amber);
         border-radius: 999px;
         padding: 12px 28px;
@@ -823,7 +934,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-btn-amber:hover:not(:disabled) {
         background: #f0be74;
         transform: translateY(-1px);
-        box-shadow: 0 10px 26px rgba(226, 167, 83, 0.28);
+        box-shadow: 0 10px 26px rgba(190, 134, 78, 0.28);
       }
 
       .cb-btn-amber:disabled {
@@ -857,7 +968,8 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-thanks h3 {
-        font-family: "Frank Ruhl Libre", serif;
+        font-weight: 700;
+        color: var(--cb-heading);
         margin: 16px 0 18px;
       }
 
@@ -868,7 +980,7 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-lit-card {
-        background: linear-gradient(180deg, rgba(226, 167, 83, 0.06) 0%, var(--cb-surface) 48%);
+        background: linear-gradient(180deg, rgba(190, 134, 78, 0.07) 0%, var(--cb-surface) 48%);
         border: 1px solid var(--cb-border);
         border-radius: 16px;
         padding: 26px 22px;
@@ -944,7 +1056,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-lit-card h4 {
         margin: 0 0 2px;
         font-size: 1.08rem;
-        color: #f8f4ec;
+        color: var(--cb-heading);
       }
 
       .cb-lit-card time {
@@ -956,7 +1068,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-lit-card p {
         margin: 0;
         font-size: 0.98rem;
-        color: #c5ccd8;
+        color: #d2c6b6;
         line-height: 1.65;
         white-space: pre-line;
       }
@@ -1000,7 +1112,7 @@ import { Candle } from "../../interfaces/candle.interface";
 
       /* Footer */
       .cb-footer {
-        background: #070a0f;
+        background: #080605;
         border-top: 1px solid var(--cb-border);
         padding: 32px 0;
         text-align: center;
@@ -1017,7 +1129,7 @@ import { Candle } from "../../interfaces/candle.interface";
         position: fixed;
         inset: 0;
         z-index: 1200;
-        background: rgba(5, 7, 11, 0.94);
+        background: rgba(8, 6, 5, 0.95);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1045,7 +1157,7 @@ import { Candle } from "../../interfaces/candle.interface";
         height: 44px;
         border-radius: 50%;
         border: 1px solid var(--cb-border);
-        background: rgba(20, 26, 36, 0.85);
+        background: rgba(24, 18, 14, 0.88);
         color: #fff;
         font-size: 1.6rem;
         cursor: pointer;
@@ -1059,7 +1171,7 @@ import { Candle } from "../../interfaces/candle.interface";
         height: 46px;
         border-radius: 50%;
         border: 1px solid var(--cb-border);
-        background: rgba(20, 26, 36, 0.85);
+        background: rgba(24, 18, 14, 0.88);
         color: #fff;
         font-size: 1.3rem;
         cursor: pointer;
@@ -1112,7 +1224,7 @@ import { Candle } from "../../interfaces/candle.interface";
         }
         .cb-about-stagger {
           grid-template-columns: 1fr;
-          gap: 20px;
+          gap: 24px;
         }
         .cb-about-spacer {
           display: none;
@@ -1132,7 +1244,7 @@ import { Candle } from "../../interfaces/candle.interface";
           right: 0;
           left: 0;
           margin: 0;
-          background: #10151f;
+          background: #120e0b;
           border-bottom: 1px solid var(--cb-border);
           flex-direction: column;
           padding: 20px;
@@ -1149,6 +1261,9 @@ import { Candle } from "../../interfaces/candle.interface";
         }
         .cb-section {
           padding: 62px 0;
+        }
+        .cb-parchment-card {
+          padding: 34px 28px;
         }
         .cb-desktop-gallery {
           display: none;
@@ -1167,7 +1282,7 @@ import { Candle } from "../../interfaces/candle.interface";
           aspect-ratio: 4 / 3;
         }
         .cb-story-sheet {
-          padding: 32px 22px;
+          padding: 44px 28px;
         }
         .cb-medal-callout {
           flex-direction: column;
