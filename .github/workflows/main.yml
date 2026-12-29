@@ -14,19 +14,26 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '18'  # או הגרסה שאתה משתמש בה בפועל
+          node-version: '20'
 
       - name: Install dependencies
         run: npm install --force
 
       - name: Build project
-        run: npx ng build --output-path=dist/browser --base-href /in-memory-of-Gadi/
+        run: npx ng build --configuration production --output-path=dist/out --base-href /
+
+      - name: Prepare GitHub Pages output
+        run: |
+          cp dist/out/browser/index.html dist/out/browser/404.html
+          mkdir -p dist/out/browser/in-memory-of-Gadi
+          cp -r dist/out/browser/assets dist/out/browser/in-memory-of-Gadi/assets
 
       - name: Deploy to GitHub Pages
         if: success()  # מבטיח פריסה רק אם הבנייה הצליחה
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: dist/browser
+          publish_dir: dist/out/browser
+          cname: gadi-rahamim.co.il
