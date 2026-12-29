@@ -343,10 +343,10 @@ export class DesignSwitcherComponent {
     {
       id: "combined",
       shortNum: "1",
-      label: "עיצוב משולב · לייאאוט מקורי באור נר",
+      label: "עיצוב משולב · קלף אספרסו באור נר",
       shortLabel: "משולב",
-      subtitle: "הלייאאוט המקורי בצבעי ועימוד נר בלילה",
-      swatch: "linear-gradient(135deg, #1b2433 50%, #e2a753 50%)",
+      subtitle: "הלייאאוט והפונטים המקוריים בקלף אספרסו עמוק",
+      swatch: "linear-gradient(135deg, #2f2218 50%, #e8cea2 50%)",
     },
     {
       id: "candlelight",
