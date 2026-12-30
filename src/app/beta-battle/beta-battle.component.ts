@@ -1,4 +1,4 @@
-import { Component, ElementRef, QueryList, ViewChildren } from "@angular/core";
+import { Component } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {
   AMBULANCE_CALLOUT,
@@ -6,19 +6,18 @@ import {
   BATTLE_META,
   BATTLE_NARRATIVE_CHAPTERS,
   BATTLE_TIMELINE,
-  BattleTimelineStop,
   FALLEN_SOLDIERS,
   GADI_BACKGROUND,
   MEDAL_CITATION,
   OFFICIAL_SOURCES,
   VERIFIED_QUOTES,
 } from "./battle-data";
-import { BattleMapComponent } from "./battle-map.component";
+import { BattleSimulatorComponent } from "./battle-simulator.component";
 
 @Component({
   selector: "app-beta-battle",
   standalone: true,
-  imports: [CommonModule, BattleMapComponent],
+  imports: [CommonModule, BattleSimulatorComponent],
   template: `
     <section class="bb-root" dir="rtl" aria-label="סיפור קרב ציר המתפללים - גרסת בטא">
       <div class="bb-container">
@@ -77,100 +76,17 @@ import { BattleMapComponent } from "./battle-map.component";
 
         <hr class="bb-rule" />
 
-        <!-- 3. Interactive Timeline + Synced Vector SVG Map -->
+        <!-- 3. Interactive Timeline + Synced Vector SVG Map (3 Selectable UX Models) -->
         <section class="bb-block" aria-labelledby="bb-timeline-heading">
           <div class="bb-section-head">
             <span class="bb-eyebrow">18:55 עד 23:00 - שחזור כרונולוגי</span>
             <h3 id="bb-timeline-heading" class="bb-h3">ציר הזמן ומפת הקרב</h3>
+            <p class="bb-section-sub">
+              הטמענו 3 מודלי חוויית משתמש לבחירתכם — נסו לעבור ביניהם כדי להשוות נוחות במחשב ובנייד.
+            </p>
           </div>
 
-          <!-- Mobile horizontal chip bar + stepper -->
-          <div class="bb-mobile-controls">
-            <div class="bb-chips" role="tablist" aria-label="תחנות בציר הזמן">
-              <button
-                #chipBtn
-                type="button"
-                role="tab"
-                class="bb-chip"
-                *ngFor="let stop of timeline"
-                [class.active]="stop.id === activeStopId"
-                [class.jeep]="stop.isJeep751"
-                [attr.aria-selected]="stop.id === activeStopId"
-                (click)="selectStop(stop.id)"
-              >
-                <span class="bb-chip-time">{{ stop.time }}</span>
-                <span class="bb-chip-badge" *ngIf="stop.badge">{{ stop.badge }}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="bb-sync-grid">
-            <!-- Right column (RTL): desktop interactive list -->
-            <div class="bb-timeline-list" role="tablist" aria-label="תחנות הקרב">
-              <button
-                type="button"
-                role="tab"
-                class="bb-stop"
-                *ngFor="let stop of timeline"
-                [class.active]="stop.id === activeStopId"
-                [class.jeep]="stop.isJeep751"
-                [attr.aria-selected]="stop.id === activeStopId"
-                (click)="selectStop(stop.id)"
-              >
-                <div class="bb-stop-head">
-                  <span class="bb-stop-time">{{ stop.time }}</span>
-                  <span class="bb-stop-badge" *ngIf="stop.badge">{{ stop.badge }}</span>
-                </div>
-                <h4 class="bb-stop-title">{{ stop.title }}</h4>
-                <p class="bb-stop-summary" *ngIf="stop.id === activeStopId">{{ stop.summary }}</p>
-                <blockquote class="bb-stop-quote" *ngIf="stop.id === activeStopId && stop.quote">
-                  {{ stop.quote }}
-                </blockquote>
-              </button>
-            </div>
-
-            <!-- Left column (RTL): sticky schematic SVG map + stepper -->
-            <div class="bb-map-col">
-              <div class="bb-stepper">
-                <button
-                  type="button"
-                  class="bb-step-btn"
-                  (click)="prevStop()"
-                  [disabled]="activeIndex === 0"
-                  aria-label="תחנה קודמת"
-                >
-                  הקודם
-                </button>
-                <span class="bb-step-count">תחנה {{ activeIndex + 1 }} מתוך {{ timeline.length }}</span>
-                <button
-                  type="button"
-                  class="bb-step-btn"
-                  (click)="nextStop()"
-                  [disabled]="activeIndex >= timeline.length - 1"
-                  aria-label="תחנה הבאה"
-                >
-                  הבא
-                </button>
-              </div>
-
-              <app-battle-map
-                [activeStop]="activeStop"
-                [stops]="timeline"
-                (selectStop)="selectStop($event)"
-              ></app-battle-map>
-
-              <!-- Mobile active station full card directly below map -->
-              <article class="bb-mobile-detail">
-                <div class="bb-stop-head">
-                  <span class="bb-stop-time">{{ activeStop.time }}</span>
-                  <span class="bb-stop-badge" *ngIf="activeStop.badge">{{ activeStop.badge }}</span>
-                </div>
-                <h4 class="bb-mobile-detail-title">{{ activeStop.title }}</h4>
-                <p class="bb-mobile-detail-text">{{ activeStop.summary }}</p>
-                <blockquote class="bb-stop-quote" *ngIf="activeStop.quote">{{ activeStop.quote }}</blockquote>
-              </article>
-            </div>
-          </div>
+          <app-battle-simulator [stops]="timeline"></app-battle-simulator>
         </section>
 
         <hr class="bb-rule" />
@@ -522,146 +438,6 @@ import { BattleMapComponent } from "./battle-map.component";
         color: #a69888;
       }
 
-      /* 3. Timeline + Map */
-      .bb-mobile-controls,
-      .bb-mobile-detail {
-        display: none;
-      }
-
-      .bb-sync-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-        gap: 32px;
-        align-items: start;
-      }
-
-      .bb-timeline-list {
-        display: flex;
-        flex-direction: column;
-        border-top: 1px solid rgba(224, 214, 200, 0.12);
-      }
-
-      .bb-stop {
-        display: block;
-        width: 100%;
-        text-align: right;
-        background: transparent;
-        border: none;
-        border-bottom: 1px solid rgba(224, 214, 200, 0.1);
-        border-right: 2px solid transparent;
-        padding: 15px 16px 15px 12px;
-        color: #d2c6b6;
-        cursor: pointer;
-        transition: background-color 0.2s ease, border-color 0.2s ease;
-      }
-
-      .bb-stop:hover {
-        background: rgba(224, 214, 200, 0.03);
-      }
-
-      .bb-stop.active {
-        background: #16110e;
-        border-right-color: #e2a753;
-      }
-
-      .bb-stop-head {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 4px;
-      }
-
-      .bb-stop-time {
-        font-size: 0.84rem;
-        font-weight: 700;
-        color: #a69888;
-        direction: ltr;
-        unicode-bidi: isolate;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .bb-stop.active .bb-stop-time,
-      .bb-stop.jeep .bb-stop-time {
-        color: #e2a753;
-      }
-
-      .bb-stop-badge {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #e2a753;
-        border: 1px solid rgba(226, 167, 83, 0.42);
-        padding: 1px 8px;
-        border-radius: 999px;
-      }
-
-      .bb-stop-title {
-        margin: 0;
-        font-family: "Frank Ruhl Libre", Georgia, serif;
-        font-size: 1.06rem;
-        font-weight: 700;
-        color: #e0d6c8;
-      }
-
-      .bb-stop.active .bb-stop-title {
-        color: #f3eadc;
-      }
-
-      .bb-stop-summary {
-        margin: 10px 0 0;
-        font-size: 0.94rem;
-        line-height: 1.72;
-        color: #d2c6b6;
-      }
-
-      .bb-stop-quote {
-        margin: 12px 0 0;
-        padding-right: 12px;
-        border-right: 2px solid rgba(226, 167, 83, 0.55);
-        font-family: "Frank Ruhl Libre", Georgia, serif;
-        font-size: 1.04rem;
-        color: #e8cea2;
-      }
-
-      .bb-map-col {
-        position: sticky;
-        top: 76px;
-      }
-
-      .bb-stepper {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 10px;
-      }
-
-      .bb-step-btn {
-        background: transparent;
-        color: #e0d6c8;
-        border: 1px solid rgba(224, 214, 200, 0.2);
-        border-radius: 4px;
-        padding: 6px 14px;
-        font-size: 0.86rem;
-        cursor: pointer;
-        transition: border-color 0.2s ease, color 0.2s ease;
-      }
-
-      .bb-step-btn:hover:not(:disabled) {
-        border-color: #e2a753;
-        color: #e2a753;
-      }
-
-      .bb-step-btn:disabled {
-        opacity: 0.35;
-        cursor: not-allowed;
-      }
-
-      .bb-step-count {
-        font-size: 0.84rem;
-        color: #a69888;
-        font-variant-numeric: tabular-nums;
-      }
-
       /* 4. Narrative Chapters */
       .bb-chapters {
         display: flex;
@@ -1005,84 +781,6 @@ import { BattleMapComponent } from "./battle-map.component";
         .bb-ledger {
           grid-template-columns: repeat(2, 1fr);
         }
-        .bb-timeline-list {
-          display: none;
-        }
-        .bb-sync-grid {
-          grid-template-columns: 1fr;
-          gap: 16px;
-        }
-        .bb-map-col {
-          position: static;
-        }
-        .bb-mobile-controls {
-          display: block;
-          margin-bottom: 12px;
-        }
-        .bb-chips {
-          display: flex;
-          gap: 8px;
-          overflow-x: auto;
-          padding-bottom: 6px;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-          -ms-overflow-style: none;
-        }
-        .bb-chips::-webkit-scrollbar {
-          display: none;
-        }
-        .bb-chip {
-          flex: 0 0 auto;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 7px 12px;
-          border-radius: 999px;
-          border: 1px solid rgba(224, 214, 200, 0.16);
-          background: #14100d;
-          color: #d2c6b6;
-          font-size: 0.82rem;
-          cursor: pointer;
-          white-space: nowrap;
-        }
-        .bb-chip.jeep {
-          border-color: rgba(226, 167, 83, 0.42);
-        }
-        .bb-chip.active {
-          background: #e2a753;
-          border-color: #e2a753;
-          color: #0e0b09;
-          font-weight: 700;
-        }
-        .bb-chip-time {
-          direction: ltr;
-          unicode-bidi: isolate;
-          font-variant-numeric: tabular-nums;
-        }
-        .bb-chip-badge {
-          font-size: 0.74rem;
-          opacity: 0.9;
-        }
-        .bb-mobile-detail {
-          display: block;
-          margin-top: 14px;
-          padding: 18px 16px;
-          background: #14100d;
-          border: 1px solid rgba(224, 214, 200, 0.12);
-          border-right: 3px solid #e2a753;
-        }
-        .bb-mobile-detail-title {
-          margin: 4px 0 8px;
-          font-family: "Frank Ruhl Libre", Georgia, serif;
-          font-size: 1.14rem;
-          color: #f3eadc;
-        }
-        .bb-mobile-detail-text {
-          margin: 0;
-          font-size: 0.96rem;
-          line-height: 1.75;
-          color: #d2c6b6;
-        }
         .bb-chapter {
           grid-template-columns: 1fr;
           gap: 12px;
@@ -1172,61 +870,12 @@ export class BetaBattleComponent {
   readonly docs = ARCHIVAL_DOCS;
   readonly sources = OFFICIAL_SOURCES;
 
-  @ViewChildren("chipBtn") chipButtons?: QueryList<ElementRef<HTMLButtonElement>>;
-
-  activeStopId = BATTLE_TIMELINE[2].id;
   portraitSrc = BATTLE_META.portraitPrimary;
   usingFallbackPortrait = false;
   failedDocs: Record<string, boolean> = {};
 
-  get activeIndex(): number {
-    const idx = this.timeline.findIndex((s) => s.id === this.activeStopId);
-    return idx >= 0 ? idx : 0;
-  }
-
-  get activeStop(): BattleTimelineStop {
-    return this.timeline[this.activeIndex];
-  }
-
   get visibleDocsCount(): number {
     return this.docs.filter((doc) => !this.failedDocs[doc.id]).length;
-  }
-
-  selectStop(id: string): void {
-    this.activeStopId = id;
-    this.scrollActiveChipIntoView();
-  }
-
-  prevStop(): void {
-    if (this.activeIndex > 0) {
-      this.activeStopId = this.timeline[this.activeIndex - 1].id;
-      this.scrollActiveChipIntoView();
-    }
-  }
-
-  nextStop(): void {
-    if (this.activeIndex < this.timeline.length - 1) {
-      this.activeStopId = this.timeline[this.activeIndex + 1].id;
-      this.scrollActiveChipIntoView();
-    }
-  }
-
-  private scrollActiveChipIntoView(): void {
-    if (typeof window === "undefined" || window.innerWidth > 960) {
-      return;
-    }
-    setTimeout(() => {
-      const btn = this.chipButtons?.get(this.activeIndex)?.nativeElement;
-      if (!btn || !btn.parentElement) {
-        return;
-      }
-      const container = btn.parentElement;
-      const containerRect = container.getBoundingClientRect();
-      const btnRect = btn.getBoundingClientRect();
-      const delta =
-        btnRect.left + btnRect.width / 2 - (containerRect.left + containerRect.width / 2);
-      container.scrollBy({ left: delta, behavior: "smooth" });
-    }, 0);
   }
 
   onPortraitError(): void {
