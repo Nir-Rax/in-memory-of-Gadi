@@ -108,11 +108,11 @@ import { Candle } from "../../interfaces/candle.interface";
         </div>
       </section>
 
-      <!-- About Section (Original staggered diagonal 2-block layout on Deep Espresso Candlelit Parchment) -->
+      <!-- About Section (Subtle photo-integrated interlocking zig-zag on Deep Espresso Candlelit Parchment) -->
       <section id="cb-about" class="cb-section cb-about-section">
         <div class="cb-container">
-          <div class="cb-about-stagger">
-            <div class="cb-about-slot cb-slot-right">
+          <div class="cb-about-flow">
+            <div class="cb-about-row cb-about-row-first">
               <div class="cb-parchment-card">
                 <svg class="cb-parchment-svg" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
                   <g filter="url(#cb-espresso-edge)">
@@ -133,12 +133,45 @@ import { Candle } from "../../interfaces/candle.interface";
                   <p>{{ content.aboutParagraphs[0] }}</p>
                 </div>
               </div>
+
+              <div class="cb-about-photo-slot cb-photo-slot-down">
+                <button
+                  type="button"
+                  class="cb-about-photo-btn"
+                  (click)="openLightbox(4)"
+                  aria-label="פתח תמונת ילדות של גדי רחמים"
+                >
+                  <span class="cb-about-photo-inner">
+                    <img
+                      src="assets/images/personal/5.jpg"
+                      alt="גדי רחמים בילדותו"
+                      class="cb-about-photo-img-boy"
+                      loading="lazy"
+                    />
+                  </span>
+                </button>
+              </div>
             </div>
 
-            <div class="cb-about-spacer" aria-hidden="true"></div>
-            <div class="cb-about-spacer" aria-hidden="true"></div>
+            <div class="cb-about-row cb-about-row-second">
+              <div class="cb-about-photo-slot cb-photo-slot-up">
+                <button
+                  type="button"
+                  class="cb-about-photo-btn"
+                  (click)="openLightbox(2)"
+                  aria-label="פתח תמונה של גדי רחמים עם אחיו הצעיר"
+                >
+                  <span class="cb-about-photo-inner">
+                    <img
+                      src="assets/images/personal/3.jpg"
+                      alt="גדי רחמים מחייך בחיק המשפחה"
+                      class="cb-about-photo-img-family"
+                      loading="lazy"
+                    />
+                  </span>
+                </button>
+              </div>
 
-            <div class="cb-about-slot cb-slot-left">
               <div class="cb-parchment-card">
                 <svg class="cb-parchment-svg" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">
                   <g filter="url(#cb-espresso-edge)">
@@ -666,16 +699,111 @@ import { Candle } from "../../interfaces/candle.interface";
         margin: 0 0 38px;
       }
 
-      /* About — Original Staggered Diagonal 2-Block Composition on Candlelit Parchment */
+      /* About — Subtle Photo-Integrated Interlocking Zig-Zag on Candlelit Parchment */
       .cb-about-section {
         padding-top: 40px;
       }
 
-      .cb-about-stagger {
+      .cb-about-flow {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+      }
+
+      .cb-about-row {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 28px 36px;
-        align-items: stretch;
+        align-items: center;
+        gap: 36px;
+      }
+
+      .cb-about-row-first {
+        grid-template-columns: minmax(0, 1.38fr) minmax(240px, 0.62fr);
+      }
+
+      .cb-about-row-second {
+        grid-template-columns: minmax(240px, 0.62fr) minmax(0, 1.38fr);
+        margin-top: -12px;
+      }
+
+      .cb-about-photo-slot {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .cb-photo-slot-down {
+        transform: translateY(16px);
+      }
+
+      .cb-photo-slot-up {
+        transform: translateY(-16px);
+      }
+
+      .cb-about-photo-btn {
+        position: relative;
+        display: block;
+        width: 100%;
+        max-width: 296px;
+        padding: 7px;
+        border-radius: 14px;
+        background: linear-gradient(155deg, rgba(47, 34, 24, 0.72) 0%, rgba(18, 13, 10, 0.88) 100%);
+        border: 1px solid rgba(var(--cb-glow-rgb), 0.22);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), 0 0 28px rgba(var(--cb-glow-rgb), 0.06);
+        cursor: pointer;
+        transition: transform 0.35s ease, border-color 0.3s ease, box-shadow 0.35s ease;
+      }
+
+      .cb-about-photo-btn:hover {
+        transform: translateY(-3px);
+        border-color: rgba(var(--cb-glow-rgb), 0.42);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.56), 0 0 36px rgba(var(--cb-glow-rgb), 0.12);
+      }
+
+      .cb-about-photo-inner {
+        position: relative;
+        display: block;
+        border-radius: 9px;
+        overflow: hidden;
+        aspect-ratio: 5 / 4;
+        background: var(--cb-surface);
+      }
+
+      .cb-about-photo-inner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 28px rgba(10, 8, 6, 0.42);
+        pointer-events: none;
+      }
+
+      .cb-about-photo-inner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        filter: brightness(0.91) contrast(1.02) saturate(0.92);
+        transition: transform 0.45s ease, filter 0.35s ease;
+      }
+
+      .cb-about-photo-img-boy {
+        object-position: center 22%;
+        transform: scale(1.06);
+      }
+
+      .cb-about-photo-btn:hover .cb-about-photo-img-boy {
+        transform: scale(1.1);
+        filter: brightness(0.98) contrast(1.02) saturate(0.98);
+      }
+
+      .cb-about-photo-img-family {
+        object-position: center 24%;
+      }
+
+      .cb-about-photo-btn:hover .cb-about-photo-img-family {
+        transform: scale(1.04);
+        filter: brightness(0.98) contrast(1.02) saturate(0.98);
       }
 
       .cb-parchment-card {
@@ -1218,6 +1346,8 @@ import { Candle } from "../../interfaces/candle.interface";
         transform: translateX(-50%);
         color: var(--cb-muted);
         font-size: 0.9rem;
+        direction: ltr;
+        unicode-bidi: isolate;
       }
 
       /* Responsive */
@@ -1254,11 +1384,16 @@ import { Candle } from "../../interfaces/candle.interface";
           width: 300px;
           height: 300px;
         }
-        .cb-about-stagger {
-          grid-template-columns: 1fr;
-          gap: 24px;
+        .cb-about-flow {
+          gap: 22px;
         }
-        .cb-about-spacer {
+        .cb-about-row-first,
+        .cb-about-row-second {
+          grid-template-columns: 1fr;
+          margin-top: 0;
+          gap: 0;
+        }
+        .cb-about-photo-slot {
           display: none;
         }
         .cb-gallery {
@@ -1282,8 +1417,9 @@ import { Candle } from "../../interfaces/candle.interface";
           right: 0;
           left: 0;
           margin: 0;
-          background: var(--cb-nav-bg-scrolled);
+          background: var(--cb-bg-deep);
           border-bottom: 1px solid var(--cb-border);
+          box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
           flex-direction: column;
           padding: 20px;
           gap: 16px;
