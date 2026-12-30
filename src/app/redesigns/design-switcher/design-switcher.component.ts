@@ -166,10 +166,10 @@ export interface DesignOption {
         transform: translateY(0);
       }
 
-      /* Slim centered floating pill bar near top while inspecting a new design */
+      /* Slim centered floating pill bar at bottom while inspecting a new design */
       .ds-preview-dock {
         position: fixed;
-        top: 82px;
+        bottom: 14px;
         left: 50%;
         transform: translateX(-50%);
         z-index: 2100;
@@ -312,7 +312,7 @@ export interface DesignOption {
           top: 78px;
         }
         .ds-preview-dock {
-          top: 76px;
+          bottom: 12px;
         }
         .ds-pill-bar {
           flex-wrap: wrap;
