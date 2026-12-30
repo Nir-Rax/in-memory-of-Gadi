@@ -135,41 +135,31 @@ import { Candle } from "../../interfaces/candle.interface";
               </div>
 
               <div class="cb-about-photo-slot cb-photo-slot-down">
-                <button
-                  type="button"
-                  class="cb-about-photo-btn"
-                  (click)="openLightbox(4)"
-                  aria-label="פתח תמונת ילדות של גדי רחמים"
-                >
-                  <span class="cb-about-photo-inner">
+                <figure class="cb-about-photo-frame">
+                  <div class="cb-about-photo-inner">
                     <img
                       src="assets/images/personal/5.jpg"
                       alt="גדי רחמים בילדותו"
                       class="cb-about-photo-img-boy"
                       loading="lazy"
                     />
-                  </span>
-                </button>
+                  </div>
+                </figure>
               </div>
             </div>
 
             <div class="cb-about-row cb-about-row-second">
               <div class="cb-about-photo-slot cb-photo-slot-up">
-                <button
-                  type="button"
-                  class="cb-about-photo-btn"
-                  (click)="openLightbox(2)"
-                  aria-label="פתח תמונה של גדי רחמים עם אחיו הצעיר"
-                >
-                  <span class="cb-about-photo-inner">
+                <figure class="cb-about-photo-frame">
+                  <div class="cb-about-photo-inner">
                     <img
                       src="assets/images/personal/3.jpg"
                       alt="גדי רחמים מחייך בחיק המשפחה"
                       class="cb-about-photo-img-family"
                       loading="lazy"
                     />
-                  </span>
-                </button>
+                  </div>
+                </figure>
               </div>
 
               <div class="cb-parchment-card">
@@ -741,24 +731,17 @@ import { Candle } from "../../interfaces/candle.interface";
         transform: translateY(-16px);
       }
 
-      .cb-about-photo-btn {
+      .cb-about-photo-frame {
         position: relative;
         display: block;
         width: 100%;
         max-width: 296px;
+        margin: 0;
         padding: 7px;
         border-radius: 14px;
         background: linear-gradient(155deg, rgba(47, 34, 24, 0.72) 0%, rgba(18, 13, 10, 0.88) 100%);
         border: 1px solid rgba(var(--cb-glow-rgb), 0.22);
         box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), 0 0 28px rgba(var(--cb-glow-rgb), 0.06);
-        cursor: pointer;
-        transition: transform 0.35s ease, border-color 0.3s ease, box-shadow 0.35s ease;
-      }
-
-      .cb-about-photo-btn:hover {
-        transform: translateY(-3px);
-        border-color: rgba(var(--cb-glow-rgb), 0.42);
-        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.56), 0 0 36px rgba(var(--cb-glow-rgb), 0.12);
       }
 
       .cb-about-photo-inner {
@@ -784,7 +767,6 @@ import { Candle } from "../../interfaces/candle.interface";
         object-fit: cover;
         display: block;
         filter: brightness(0.91) contrast(1.02) saturate(0.92);
-        transition: transform 0.45s ease, filter 0.35s ease;
       }
 
       .cb-about-photo-img-boy {
@@ -792,18 +774,8 @@ import { Candle } from "../../interfaces/candle.interface";
         transform: scale(1.06);
       }
 
-      .cb-about-photo-btn:hover .cb-about-photo-img-boy {
-        transform: scale(1.1);
-        filter: brightness(0.98) contrast(1.02) saturate(0.98);
-      }
-
       .cb-about-photo-img-family {
         object-position: center 24%;
-      }
-
-      .cb-about-photo-btn:hover .cb-about-photo-img-family {
-        transform: scale(1.04);
-        filter: brightness(0.98) contrast(1.02) saturate(0.98);
       }
 
       .cb-parchment-card {
@@ -1507,7 +1479,7 @@ import { Candle } from "../../interfaces/candle.interface";
           grid-template-columns: 1fr;
         }
         .cb-footer {
-          padding: 28px 0 calc(96px + env(safe-area-inset-bottom));
+          padding: 28px 0 calc(28px + env(safe-area-inset-bottom));
         }
         .cb-lb-wrap img {
           max-width: 92vw;
