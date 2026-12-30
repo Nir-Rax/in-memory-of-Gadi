@@ -53,6 +53,7 @@ export interface OfficialSource {
 export interface ArchivalDocument {
   id: string;
   src: string;
+  alt: string;
   title: string;
   caption: string;
   date: string;
@@ -396,6 +397,7 @@ export const ARCHIVAL_DOCS: ArchivalDocument[] = [
   {
     id: "derech-nechusha",
     src: "assets/battle/certificate-derech-nechusha.jpg",
+    alt: 'תעודת הוקרה לסמ"ש גד רחמים ז"ל על פעילותו במבצע דרך נחושה, יולי 2002',
     title: 'תעודת הוקרה - מבצע "דרך נחושה"',
     caption: "הוענקה על ידי מפקד המרחב סיאח עזי",
     date: "יולי 2002",
@@ -403,6 +405,7 @@ export const ARCHIVAL_DOCS: ArchivalDocument[] = [
   {
     id: "marksman",
     src: "assets/battle/certificate-marksman.jpg",
+    alt: 'תעודת הסמכה של סמ"ש גד רחמים ז"ל בקורס קלעים במשמר הגבול, ינואר 2002',
     title: "תעודת הסמכה - קורס קלעים",
     caption: "משמר הגבול",
     date: "ינואר 2002",
@@ -410,6 +413,7 @@ export const ARCHIVAL_DOCS: ArchivalDocument[] = [
   {
     id: "badge",
     src: "assets/battle/badge-magav.jpg",
+    alt: 'תג מתכת חרוט של משטרת ישראל ומשמר הגבול על שם גד רחמים ז"ל',
     title: "תג מתכת חרוט",
     caption: 'משטרת ישראל, משמר הגבול - גד רחמים',
     date: "אוסף המשפחה",

@@ -26,9 +26,15 @@ jobs:
 
       - name: Prepare GitHub Pages output
         run: |
+          rm -f dist/out/browser/index.csr.html
           cp dist/out/browser/index.html dist/out/browser/404.html
           mkdir -p dist/out/browser/in-memory-of-Gadi
           cp -r dist/out/browser/assets dist/out/browser/in-memory-of-Gadi/assets
+          grep -q 'cb-hero-title' dist/out/browser/index.html
+          test -f dist/out/browser/robots.txt
+          test -f dist/out/browser/sitemap.xml
+          test -f dist/out/browser/llms.txt
+          test -f dist/out/browser/assets/og-gadi.jpg
 
       - name: Deploy to GitHub Pages
         if: success()  # מבטיח פריסה רק אם הבנייה הצליחה

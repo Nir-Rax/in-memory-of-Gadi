@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+  <url>
+    <loc>https://gadi-rahamim.co.il/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://gadi-rahamim.co.il/assets/og-gadi.jpg</image:loc>
+      <image:title>סמ&quot;ש גד (גדי) רחמים ז&quot;ל</image:title>
+      <image:caption>סמ&quot;ש גד (גדי) רחמים ז&quot;ל במדי משמר הגבול</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://gadi-rahamim.co.il/assets/images/hero-image.png</image:loc>
+      <image:title>דיוקן סמ&quot;ש גדי רחמים ז&quot;ל</image:title>
+      <image:caption>סמ&quot;ש גד (גדי) רחמים ז&quot;ל במדי משמר הגבול</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://gadi-rahamim.co.il/assets/battle/gadi-bw-portrait.jpg</image:loc>
+      <image:title>סמ&quot;ש גד (גדי) רחמים ז&quot;ל, פלוגה כ&quot;ה, מג&quot;ב איו&quot;ש</image:title>
+      <image:caption>דיוקן שחור-לבן של סמ&quot;ש גד (גדי) רחמים ז&quot;ל במדי משמר הגבול</image:caption>
+    </image:image>
+  </url>
+</urlset>

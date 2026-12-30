@@ -305,7 +305,7 @@ import { BattleMapComponent } from "./battle-map.component";
             <ng-container *ngFor="let doc of docs">
               <figure class="bb-doc-card" *ngIf="!failedDocs[doc.id]">
                 <div class="bb-doc-media">
-                  <img [src]="doc.src" [alt]="doc.title" (error)="onDocError(doc.id)" />
+                  <img [src]="doc.src" [alt]="doc.alt" (error)="onDocError(doc.id)" />
                 </div>
                 <figcaption>
                   <span class="bb-doc-title">{{ doc.title }}</span>

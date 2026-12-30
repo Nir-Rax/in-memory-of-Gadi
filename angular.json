@@ -26,11 +26,21 @@
             }
           },
           "options": {
-            "assets": ["src/assets", "src/favicon.ico"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public",
+                "output": "."
+              },
+              "src/assets"
+            ],
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "prerender": true,
+            "ssr": false,
             "outputPath": "dist/in-memory-of-Gadi",
-            "baseHref": "/in-memory-of-Gadi/",
+            "baseHref": "/",
             "polyfills": ["zone.js"],
             "scripts": [],
             "styles": ["src/global_styles.css"],
