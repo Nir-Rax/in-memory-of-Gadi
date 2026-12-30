@@ -218,11 +218,11 @@ import { Candle } from "../../interfaces/candle.interface";
             <svg class="cb-parchment-svg" viewBox="0 0 800 900" preserveAspectRatio="none" aria-hidden="true">
               <g filter="url(#cb-espresso-edge-tall)">
                 <path
-                  d="M22,22 Q210,12 402,19 Q605,25 778,18 Q786,230 780,452 Q788,680 779,878 Q590,887 398,880 Q205,874 20,882 Q13,670 21,448 Q12,225 22,22 Z"
+                  d="M22,12 Q210,6 402,11 Q605,15 778,10 Q786,230 780,452 Q788,680 779,884 Q590,891 398,886 Q205,880 20,887 Q13,670 21,448 Q12,225 22,12 Z"
                   fill="url(#cb-espresso-deep-grad)"
                 />
                 <path
-                  d="M22,22 Q210,12 402,19 Q605,25 778,18 Q786,230 780,452 Q788,680 779,878 Q590,887 398,880 Q205,874 20,882 Q13,670 21,448 Q12,225 22,22 Z"
+                  d="M22,12 Q210,6 402,11 Q605,15 778,10 Q786,230 780,452 Q788,680 779,884 Q590,891 398,886 Q205,880 20,887 Q13,670 21,448 Q12,225 22,12 Z"
                   fill="#ecc78a"
                   opacity="0.15"
                   filter="url(#cb-espresso-grain)"
@@ -380,6 +380,7 @@ import { Candle } from "../../interfaces/candle.interface";
         min-height: 100vh;
         text-align: right;
         line-height: 1.75;
+        overflow-x: clip;
       }
 
       .cb-svg-defs {
@@ -647,6 +648,7 @@ import { Candle } from "../../interfaces/candle.interface";
       /* Shared Section Styles */
       .cb-section {
         padding: 84px 0;
+        scroll-margin-top: 60px;
       }
 
       .cb-section-deep {
@@ -806,13 +808,13 @@ import { Candle } from "../../interfaces/candle.interface";
         height: 100%;
       }
 
-      /* Battle Story — Original cohesive single-sheet narrative flow on Candlelit Parchment (+50px bottom) */
+      /* Battle Story — Original cohesive single-sheet narrative flow on Candlelit Parchment (+50px top & bottom) */
       .cb-story-sheet {
         position: relative;
         isolation: isolate;
         max-width: 940px;
         margin: 0 auto;
-        padding: 64px 68px 114px;
+        padding: 114px 68px 114px;
         color: var(--cb-parchment-text);
       }
 
@@ -920,6 +922,8 @@ import { Candle } from "../../interfaces/candle.interface";
         color: var(--cb-text);
         font-family: inherit;
         font-size: 1rem;
+        -webkit-appearance: none;
+        appearance: none;
       }
 
       .cb-form input:focus,
@@ -1140,7 +1144,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-lightbox {
         position: fixed;
         inset: 0;
-        z-index: 1200;
+        z-index: 2200;
         background: rgba(8, 6, 5, 0.95);
         display: flex;
         align-items: center;
@@ -1172,6 +1176,11 @@ import { Candle } from "../../interfaces/candle.interface";
         background: rgba(24, 18, 14, 0.88);
         color: #fff;
         font-size: 1.6rem;
+        line-height: 1;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
       }
 
@@ -1186,6 +1195,11 @@ import { Candle } from "../../interfaces/candle.interface";
         background: rgba(24, 18, 14, 0.88);
         color: #fff;
         font-size: 1.3rem;
+        line-height: 1;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
       }
 
@@ -1308,27 +1322,80 @@ import { Candle } from "../../interfaces/candle.interface";
           padding: 7px 18px;
           font-size: 0.9rem;
         }
+        .cb-container {
+          padding: 0 18px;
+        }
         .cb-portrait-circle {
           width: 288px;
           height: 288px;
         }
         .cb-section {
-          padding: 62px 0;
+          padding: 56px 0;
+          scroll-margin-top: 54px;
         }
         .cb-parchment-card {
-          padding: 34px 28px;
+          padding: 40px 26px;
+        }
+        .cb-parchment-card p {
+          font-size: 1.04rem;
+          line-height: 1.78;
+        }
+        .cb-video-wrap {
+          padding: 8px;
+          border-radius: 14px;
         }
         .cb-story-sheet {
-          padding: 44px 28px 94px;
+          padding: 96px 30px 96px;
+        }
+        .cb-story-body p {
+          font-size: 1.03rem;
+          line-height: 1.78;
+          margin-bottom: 18px;
         }
         .cb-medal-callout {
           flex-direction: column;
           text-align: center;
           border-right: none;
           border-top: 2px solid var(--cb-amber);
+          padding: 18px 20px;
+          margin-top: 26px;
+        }
+        .cb-medal-callout p {
+          font-size: 1.05rem;
+          line-height: 1.6;
+        }
+        .cb-form-card {
+          padding: 22px 18px;
         }
         .cb-candle-wall {
           grid-template-columns: 1fr;
+        }
+        .cb-footer {
+          padding: 28px 0 calc(96px + env(safe-area-inset-bottom));
+        }
+        .cb-lb-wrap img {
+          max-width: 92vw;
+          max-height: 74vh;
+        }
+        .cb-lb-close {
+          top: max(16px, env(safe-area-inset-top));
+          left: 16px;
+          width: 40px;
+          height: 40px;
+        }
+        .cb-lb-arrow {
+          width: 40px;
+          height: 40px;
+          font-size: 1.15rem;
+        }
+        .cb-lb-prev {
+          right: 10px;
+        }
+        .cb-lb-next {
+          left: 10px;
+        }
+        .cb-lb-count {
+          bottom: max(16px, env(safe-area-inset-bottom));
         }
       }
     `,
