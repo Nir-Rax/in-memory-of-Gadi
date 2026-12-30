@@ -6,18 +6,12 @@ import { Subscription } from "rxjs";
 import { MEMORIAL_CONTENT } from "../memorial-content.data";
 import { MemorialCandleService } from "../memorial-candle.service";
 import { Candle } from "../../interfaces/candle.interface";
-import {
-  CombinedPalette,
-  DEFAULT_COMBINED_PALETTE,
-  TempColorPaletteComponent,
-} from "./temp-color-palette.component";
-
 @Component({
   selector: "app-design-combined",
   standalone: true,
-  imports: [CommonModule, FormsModule, TempColorPaletteComponent],
+  imports: [CommonModule, FormsModule],
   template: `
-    <div class="cb-root" dir="rtl" [ngStyle]="rootCssVars">
+    <div class="cb-root" dir="rtl">
       <!-- Shared SVG Filters & Gradients for Deep Espresso Candlelit Parchment -->
       <svg class="cb-svg-defs" width="0" height="0" aria-hidden="true">
         <defs>
@@ -40,10 +34,10 @@ import {
           </filter>
 
           <radialGradient id="cb-espresso-deep-grad" cx="50%" cy="44%" r="68%">
-            <stop offset="0%" [attr.stop-color]="palette.parchmentCenter" />
-            <stop offset="46%" [attr.stop-color]="palette.parchmentMid" />
-            <stop offset="82%" [attr.stop-color]="parchmentOuterColor" />
-            <stop offset="100%" [attr.stop-color]="palette.parchmentEdge" />
+            <stop offset="0%" stop-color="#2F2218" />
+            <stop offset="46%" stop-color="#1E1610" />
+            <stop offset="82%" stop-color="#130E0A" />
+            <stop offset="100%" stop-color="#0C0907" />
           </radialGradient>
         </defs>
       </svg>
@@ -69,8 +63,8 @@ import {
 
           <nav class="cb-nav-links" [class.open]="menuOpen" aria-label="ניווט ראשי">
             <a href="#cb-about" (click)="scrollTo($event, 'cb-about')">על גדי</a>
-            <a href="#cb-gallery" (click)="scrollTo($event, 'cb-gallery')">גלריה</a>
             <a href="#cb-videos" (click)="scrollTo($event, 'cb-videos')">סרטונים</a>
+            <a href="#cb-gallery" (click)="scrollTo($event, 'cb-gallery')">גלריה</a>
             <a href="#cb-battle-story" (click)="scrollTo($event, 'cb-battle-story')">סיפור הגבורה</a>
             <a href="#cb-candles" class="cb-nav-candle" (click)="scrollTo($event, 'cb-candles')">הדלקת נר</a>
           </nav>
@@ -170,64 +164,8 @@ import {
         </div>
       </section>
 
-      <!-- Gallery Section (Original 3-column desktop grid + collapsible mobile view, with enhanced Lightbox) -->
-      <section id="cb-gallery" class="cb-section cb-section-deep">
-        <div class="cb-container">
-          <h2 class="cb-section-title">גלריית תמונות</h2>
-
-          <!-- Desktop 3-column grid (original layout) -->
-          <div class="cb-desktop-gallery">
-            <button
-              type="button"
-              class="cb-photo-card"
-              *ngFor="let photo of galleryPhotos; let idx = index"
-              (click)="openLightbox(idx)"
-              [attr.aria-label]="'פתח ' + photo.alt"
-            >
-              <img [src]="photo.src" [alt]="photo.alt" loading="lazy" />
-            </button>
-          </div>
-
-          <!-- Mobile collapsible gallery (original behavior) -->
-          <div class="cb-mobile-gallery">
-            <button
-              type="button"
-              class="cb-photo-card cb-mobile-first"
-              (click)="openLightbox(0)"
-              [attr.aria-label]="'פתח ' + galleryPhotos[0].alt"
-            >
-              <img [src]="galleryPhotos[0].src" [alt]="galleryPhotos[0].alt" />
-            </button>
-
-            <div class="cb-mobile-rest" *ngIf="!mobileGalleryCollapsed">
-              <button
-                type="button"
-                class="cb-photo-card"
-                *ngFor="let photo of galleryPhotos.slice(1); let idx = index"
-                (click)="openLightbox(idx + 1)"
-                [attr.aria-label]="'פתח ' + photo.alt"
-              >
-                <img [src]="photo.src" [alt]="photo.alt" loading="lazy" />
-              </button>
-            </div>
-
-            <div class="cb-mobile-toggle-wrap">
-              <button
-                type="button"
-                class="cb-toggle-btn"
-                (click)="toggleMobileGallery()"
-                [attr.aria-expanded]="!mobileGalleryCollapsed"
-              >
-                <span>{{ mobileGalleryCollapsed ? "הצג את כל התמונות" : "הצג פחות תמונות" }}</span>
-                <span class="cb-chevron" [class.open]="!mobileGalleryCollapsed" aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- Videos Section (Original centered single Vimeo memorial video in Candlelight cinema frame) -->
-      <section id="cb-videos" class="cb-section">
+      <section id="cb-videos" class="cb-section cb-section-deep">
         <div class="cb-container">
           <h2 class="cb-section-title">סרטון הנצחה</h2>
           <div class="cb-video-wrap">
@@ -240,6 +178,35 @@ import {
                 allowfullscreen
               ></iframe>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gallery Section (Candlelight 4-col / 2-col grid with 8-photo preview + expand toggle & Lightbox) -->
+      <section id="cb-gallery" class="cb-section">
+        <div class="cb-container">
+          <div class="cb-gallery-head">
+            <span class="cb-gallery-label">אלבום זיכרון</span>
+            <h2 class="cb-section-title cb-gallery-title">גלריית תמונות</h2>
+          </div>
+
+          <div class="cb-gallery">
+            <button
+              type="button"
+              class="cb-photo"
+              *ngFor="let photo of visiblePhotos; let idx = index"
+              (click)="openLightbox(idx)"
+              [attr.aria-label]="'פתח ' + photo.alt"
+            >
+              <img [src]="photo.src" [alt]="photo.alt" loading="lazy" />
+              <span class="cb-photo-shine"></span>
+            </button>
+          </div>
+
+          <div class="cb-center-action" *ngIf="content.photos.length > 8">
+            <button type="button" class="cb-btn-ghost" (click)="showAllPhotos = !showAllPhotos">
+              {{ showAllPhotos ? "הצג פחות תמונות" : "לכל התמונות (" + content.photos.length + ")" }}
+            </button>
           </div>
         </div>
       </section>
@@ -357,14 +324,6 @@ import {
         </div>
       </footer>
 
-      <!-- Temporary live color palette configurator -->
-      <app-temp-color-palette
-        *ngIf="lightboxIndex === null"
-        [palette]="palette"
-        (paletteChange)="onPaletteChange($event)"
-        (resetPalette)="onPaletteReset()"
-      ></app-temp-color-palette>
-
       <!-- Lightbox -->
       <div
         class="cb-lightbox"
@@ -379,11 +338,11 @@ import {
           <button type="button" class="cb-lb-arrow cb-lb-prev" (click)="prevPhoto()" aria-label="תמונה קודמת">
             &#8594;
           </button>
-          <img [src]="galleryPhotos[lightboxIndex].src" [alt]="galleryPhotos[lightboxIndex].alt" />
+          <img [src]="content.photos[lightboxIndex].src" [alt]="content.photos[lightboxIndex].alt" />
           <button type="button" class="cb-lb-arrow cb-lb-next" (click)="nextPhoto()" aria-label="תמונה הבאה">
             &#8592;
           </button>
-          <span class="cb-lb-count">{{ lightboxIndex + 1 }} / {{ galleryPhotos.length }}</span>
+          <span class="cb-lb-count">{{ lightboxIndex + 1 }} / {{ content.photos.length }}</span>
         </div>
       </div>
     </div>
@@ -456,11 +415,11 @@ import {
       }
 
       .cb-nav-inner {
-        height: 70px;
+        height: 56px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
+        gap: 16px;
       }
 
       .cb-nav-right {
@@ -472,16 +431,16 @@ import {
       .cb-brand {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         text-decoration: none;
         color: var(--cb-heading);
         font-weight: 700;
-        font-size: 1.4rem;
+        font-size: 1.25rem;
       }
 
       .cb-brand-flame {
-        width: 8px;
-        height: 14px;
+        width: 7px;
+        height: 12px;
         border-radius: 50% 50% 35% 35%;
         background: radial-gradient(circle at 50% 70%, #fff7d6, var(--cb-amber) 60%, #c26a19);
         box-shadow: 0 0 10px rgba(var(--cb-glow-rgb), 0.75);
@@ -490,7 +449,7 @@ import {
       .cb-nav-links {
         display: flex;
         align-items: center;
-        gap: 24px;
+        gap: 20px;
         margin-right: auto;
         margin-left: 20px;
       }
@@ -498,7 +457,7 @@ import {
       .cb-nav-links a {
         text-decoration: none;
         color: var(--cb-nav-link);
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 500;
         transition: color 0.2s ease;
       }
@@ -510,7 +469,7 @@ import {
       .cb-nav-links a.cb-nav-candle {
         color: var(--cb-btn-text);
         background: var(--cb-amber);
-        padding: 6px 16px;
+        padding: 5px 14px;
         border-radius: 999px;
         font-weight: 700;
       }
@@ -522,7 +481,7 @@ import {
 
       .cb-fb {
         color: var(--cb-nav-link);
-        font-size: 1.45rem;
+        font-size: 1.3rem;
         line-height: 1;
         transition: color 0.2s ease;
       }
@@ -533,8 +492,8 @@ import {
 
       .cb-toggler {
         display: none;
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
         border: 1px solid var(--cb-border);
         border-radius: 8px;
         background: transparent;
@@ -554,7 +513,7 @@ import {
       /* Hero — Original 2-column split + pop-out circular portrait */
       .cb-hero {
         position: relative;
-        padding: 150px 0 88px;
+        padding: 108px 0 58px;
         overflow: hidden;
       }
 
@@ -578,43 +537,45 @@ import {
         display: grid;
         grid-template-columns: 1.05fr 0.95fr;
         align-items: center;
-        gap: 48px;
+        gap: 40px;
       }
 
       .cb-hero-title {
-        font-size: clamp(2.6rem, 4.8vw, 3.8rem);
+        font-size: clamp(2.15rem, 4.4vw, 3.5rem);
         font-weight: 700;
         color: var(--cb-heading);
         text-shadow: 0 2px 18px rgba(var(--cb-glow-rgb), 0.09);
-        margin: 0 0 20px;
-        line-height: 1.15;
+        margin: 0 0 12px;
+        line-height: 1.12;
       }
 
       .cb-hero-subtitle {
-        font-size: 1.32rem;
-        line-height: 1.75;
+        font-size: 1.2rem;
+        line-height: 1.56;
         color: var(--cb-subtitle);
-        margin: 0 0 28px;
+        margin: 0 0 16px;
         max-width: 580px;
       }
 
       .cb-hero-details {
         border-right: 2px solid var(--cb-amber);
-        padding-right: 16px;
+        padding-right: 14px;
       }
 
       .cb-hero-years {
-        font-size: 1.32rem;
+        font-size: 1.18rem;
+        line-height: 1.3;
         font-weight: 700;
         color: var(--cb-amber);
-        margin: 0 0 4px;
+        margin: 0 0 2px;
         direction: ltr;
         unicode-bidi: isolate;
         text-align: right;
       }
 
       .cb-hero-tagline {
-        font-size: 1.12rem;
+        font-size: 1.04rem;
+        line-height: 1.35;
         color: var(--cb-text);
         margin: 0;
       }
@@ -625,7 +586,7 @@ import {
         justify-content: flex-start;
         flex-wrap: wrap;
         gap: 14px;
-        margin-top: 28px;
+        margin-top: 16px;
       }
 
       .cb-hero-candle-btn {
@@ -633,7 +594,9 @@ import {
         align-items: center;
         justify-content: center;
         text-decoration: none;
-        padding: 12px 30px;
+        padding: 8px 20px;
+        font-size: 0.94rem;
+        line-height: 1.25;
       }
 
       /* Iconic pop-out circular portrait from original hero */
@@ -641,7 +604,7 @@ import {
         display: flex;
         justify-content: center;
         align-items: center;
-        padding-top: 34px;
+        padding-top: 26px;
       }
 
       .cb-portrait-circle {
@@ -761,74 +724,60 @@ import {
         color: var(--cb-parchment-text);
       }
 
-      /* Gallery — Original 3-column desktop grid + collapsible mobile */
-      .cb-desktop-gallery {
+      /* Gallery — Candlelight 4-column grid with 8-photo preview + expand toggle */
+      .cb-gallery-head {
+        text-align: center;
+        margin-bottom: 38px;
+      }
+
+      .cb-gallery-label {
+        display: block;
+        color: var(--cb-amber);
+        font-size: 0.9rem;
+        letter-spacing: 0.08em;
+        margin-bottom: 6px;
+      }
+
+      .cb-gallery-title {
+        margin-bottom: 0;
+      }
+
+      .cb-gallery {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
       }
 
-      .cb-mobile-gallery {
-        display: none;
-      }
-
-      .cb-photo-card {
-        border: 1px solid var(--cb-border);
-        border-radius: 10px;
-        overflow: hidden;
+      .cb-photo {
+        position: relative;
         padding: 0;
+        border: 1px solid var(--cb-border);
+        border-radius: 12px;
+        overflow: hidden;
         background: var(--cb-surface);
+        aspect-ratio: 4 / 3;
         cursor: pointer;
-        height: 300px;
         width: 100%;
         display: block;
       }
 
-      .cb-photo-card img {
+      .cb-photo img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
-        filter: brightness(0.94);
-        transition: transform 0.35s ease, filter 0.3s ease;
+        filter: brightness(0.92);
+        transition: transform 0.45s ease, filter 0.3s ease;
       }
 
-      .cb-photo-card:hover img {
-        transform: scale(1.05);
-        filter: brightness(1.04);
+      .cb-photo:hover img {
+        transform: scale(1.06);
+        filter: brightness(1.03);
       }
 
-      .cb-mobile-toggle-wrap {
-        margin-top: 22px;
-        display: flex;
-        justify-content: center;
-      }
-
-      .cb-toggle-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        background: var(--cb-surface);
-        color: var(--cb-amber);
-        border: 1px solid var(--cb-amber-soft);
-        border-radius: 12px;
-        padding: 12px 26px;
-        font-size: 1rem;
-        font-weight: 600;
-        cursor: pointer;
-      }
-
-      .cb-chevron {
-        width: 9px;
-        height: 9px;
-        border-right: 2px solid var(--cb-amber);
-        border-bottom: 2px solid var(--cb-amber);
-        transform: rotate(45deg);
-        transition: transform 0.2s ease;
-      }
-
-      .cb-chevron.open {
-        transform: rotate(-135deg);
+      .cb-center-action {
+        text-align: center;
+        margin-top: 32px;
       }
 
       /* Video — Original centered 9-col Vimeo showcase */
@@ -1008,9 +957,11 @@ import {
         color: var(--cb-text);
         border: 1px solid var(--cb-border);
         border-radius: 999px;
-        padding: 10px 24px;
-        font-size: 0.95rem;
+        padding: 12px 28px;
+        font-size: 0.96rem;
+        font-weight: 500;
         cursor: pointer;
+        transition: all 0.25s ease;
       }
 
       .cb-btn-ghost:hover {
@@ -1258,12 +1209,12 @@ import {
       /* Responsive */
       @media (max-width: 960px) {
         .cb-hero {
-          padding: 130px 0 64px;
+          padding: 78px 0 42px;
         }
         .cb-hero-grid {
           grid-template-columns: 1fr;
           text-align: center;
-          gap: 36px;
+          gap: 22px;
         }
         .cb-hero-text {
           order: -1;
@@ -1282,6 +1233,9 @@ import {
         .cb-hero-cta {
           justify-content: center;
         }
+        .cb-hero-visual {
+          padding-top: 44px;
+        }
         .cb-portrait-circle {
           width: 300px;
           height: 300px;
@@ -1293,18 +1247,24 @@ import {
         .cb-about-spacer {
           display: none;
         }
+        .cb-gallery {
+          grid-template-columns: repeat(2, 1fr);
+        }
         .cb-candle-wall {
           grid-template-columns: repeat(2, 1fr);
         }
       }
 
       @media (max-width: 768px) {
+        .cb-nav-inner {
+          height: 52px;
+        }
         .cb-toggler {
           display: flex;
         }
         .cb-nav-links {
           position: fixed;
-          top: 70px;
+          top: 52px;
           right: 0;
           left: 0;
           margin: 0;
@@ -1323,27 +1283,40 @@ import {
           opacity: 1;
           pointer-events: auto;
         }
+        .cb-hero {
+          padding: 68px 0 38px;
+        }
+        .cb-hero-title {
+          font-size: 2rem;
+          margin-bottom: 8px;
+        }
+        .cb-hero-subtitle {
+          font-size: 1rem;
+          line-height: 1.48;
+          margin-bottom: 10px;
+        }
+        .cb-hero-years {
+          font-size: 1.08rem;
+        }
+        .cb-hero-tagline {
+          font-size: 0.96rem;
+        }
+        .cb-hero-cta {
+          margin-top: 12px;
+        }
+        .cb-hero-candle-btn {
+          padding: 7px 18px;
+          font-size: 0.9rem;
+        }
+        .cb-portrait-circle {
+          width: 288px;
+          height: 288px;
+        }
         .cb-section {
           padding: 62px 0;
         }
         .cb-parchment-card {
           padding: 34px 28px;
-        }
-        .cb-desktop-gallery {
-          display: none;
-        }
-        .cb-mobile-gallery {
-          display: block;
-        }
-        .cb-mobile-rest {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-          margin-top: 16px;
-        }
-        .cb-photo-card {
-          height: auto;
-          aspect-ratio: 4 / 3;
         }
         .cb-story-sheet {
           padding: 44px 28px 94px;
@@ -1363,11 +1336,10 @@ import {
 })
 export class DesignCombinedComponent implements OnInit, OnDestroy {
   readonly content = MEMORIAL_CONTENT;
-  readonly galleryPhotos = MEMORIAL_CONTENT.photos.slice(0, 15);
   safeVimeoUrl: SafeResourceUrl;
   isScrolled = false;
   menuOpen = false;
-  mobileGalleryCollapsed = true;
+  showAllPhotos = false;
   lightboxIndex: number | null = null;
 
   candles: Candle[] = [];
@@ -1380,21 +1352,13 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   submitting = false;
   submitted = false;
 
-  palette: CombinedPalette = { ...DEFAULT_COMBINED_PALETTE };
-  parchmentOuterColor = "#130E0A";
-  rootCssVars: Record<string, string> = {};
-  private readonly paletteStorageKey = "gadi_combined_temp_palette_v1";
-
   private sub?: Subscription;
 
   constructor(private sanitizer: DomSanitizer, private candleService: MemorialCandleService) {
     this.safeVimeoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.content.vimeoEmbedUrl);
-    this.syncPaletteStyles();
   }
 
   ngOnInit(): void {
-    this.loadSavedPalette();
-    this.syncPaletteStyles();
     this.sub = this.candleService.candles$.subscribe((list) => {
       this.candles = list;
     });
@@ -1406,106 +1370,8 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
     document.body.style.overflow = "";
   }
 
-  onPaletteChange(next: CombinedPalette): void {
-    this.palette = { ...next };
-    this.syncPaletteStyles();
-    try {
-      localStorage.setItem(this.paletteStorageKey, JSON.stringify(this.palette));
-    } catch {
-      // ignore storage quota or privacy restrictions
-    }
-  }
-
-  onPaletteReset(): void {
-    this.palette = { ...DEFAULT_COMBINED_PALETTE };
-    try {
-      localStorage.removeItem(this.paletteStorageKey);
-    } catch {
-      // ignore storage errors
-    }
-    this.syncPaletteStyles();
-  }
-
-  private loadSavedPalette(): void {
-    try {
-      const raw = localStorage.getItem(this.paletteStorageKey);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as Partial<CombinedPalette>;
-      if (!parsed || typeof parsed !== "object") return;
-      const next: CombinedPalette = { ...DEFAULT_COMBINED_PALETTE };
-      for (const key of Object.keys(DEFAULT_COMBINED_PALETTE) as (keyof CombinedPalette)[]) {
-        const val = parsed[key];
-        if (typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim())) {
-          next[key] = val.trim().toUpperCase();
-        }
-      }
-      this.palette = next;
-    } catch {
-      this.palette = { ...DEFAULT_COMBINED_PALETTE };
-    }
-  }
-
-  private syncPaletteStyles(): void {
-    const p = this.palette;
-    const bgRgb = this.hexToRgb(p.bg);
-    const bgDeepRgb = this.hexToRgb(p.bgDeep);
-    const textRgb = this.hexToRgb(p.text);
-    const glowRgb = this.hexToRgb(p.glow);
-
-    this.parchmentOuterColor = this.mixHex(p.parchmentMid, p.parchmentEdge, 0.58);
-
-    this.rootCssVars = {
-      "--cb-bg": p.bg,
-      "--cb-bg-deep": p.bgDeep,
-      "--cb-surface": p.surface,
-      "--cb-surface-warm": this.mixHex(p.surface, p.parchmentCenter, 0.42),
-      "--cb-amber": p.accent,
-      "--cb-amber-hover": this.mixHex(p.accent, "#FFFFFF", 0.18),
-      "--cb-amber-soft": `rgba(${glowRgb.r}, ${glowRgb.g}, ${glowRgb.b}, 0.28)`,
-      "--cb-btn-text": this.getContrastText(p.accent),
-      "--cb-heading": p.heading,
-      "--cb-text": p.text,
-      "--cb-subtitle": this.mixHex(p.text, p.muted, 0.24),
-      "--cb-parchment-text": p.parchmentText,
-      "--cb-muted": p.muted,
-      "--cb-border": `rgba(${textRgb.r}, ${textRgb.g}, ${textRgb.b}, 0.11)`,
-      "--cb-border-soft": `rgba(${textRgb.r}, ${textRgb.g}, ${textRgb.b}, 0.08)`,
-      "--cb-nav-bg": `rgba(${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}, 0.86)`,
-      "--cb-nav-bg-scrolled": `rgba(${bgDeepRgb.r}, ${bgDeepRgb.g}, ${bgDeepRgb.b}, 0.96)`,
-      "--cb-nav-link": `rgba(${textRgb.r}, ${textRgb.g}, ${textRgb.b}, 0.84)`,
-      "--cb-glow-rgb": `${glowRgb.r}, ${glowRgb.g}, ${glowRgb.b}`,
-      "--cb-parchment-center": p.parchmentCenter,
-      "--cb-parchment-mid": p.parchmentMid,
-      "--cb-parchment-edge": p.parchmentEdge,
-      "--cb-footer-bg": this.mixHex(p.bgDeep, "#000000", 0.22),
-      "--cb-input-bg": p.bg,
-    };
-  }
-
-  private hexToRgb(hex: string): { r: number; g: number; b: number } {
-    const clean = hex.replace("#", "");
-    const value = /^[0-9a-fA-F]{6}$/.test(clean) ? clean : "000000";
-    return {
-      r: parseInt(value.slice(0, 2), 16),
-      g: parseInt(value.slice(2, 4), 16),
-      b: parseInt(value.slice(4, 6), 16),
-    };
-  }
-
-  private mixHex(hexA: string, hexB: string, ratio: number): string {
-    const a = this.hexToRgb(hexA);
-    const b = this.hexToRgb(hexB);
-    const t = Math.max(0, Math.min(1, ratio));
-    const r = Math.round(a.r + (b.r - a.r) * t);
-    const g = Math.round(a.g + (b.g - a.g) * t);
-    const bl = Math.round(a.b + (b.b - a.b) * t);
-    return `#${[r, g, bl].map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
-  }
-
-  private getContrastText(hex: string): string {
-    const { r, g, b } = this.hexToRgb(hex);
-    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    return luminance > 0.56 ? "#120E0B" : "#F8F4EC";
+  get visiblePhotos() {
+    return this.showAllPhotos ? this.content.photos : this.content.photos.slice(0, 8);
   }
 
   get totalPages(): number {
@@ -1536,10 +1402,6 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  toggleMobileGallery(): void {
-    this.mobileGalleryCollapsed = !this.mobileGalleryCollapsed;
-  }
-
   openLightbox(index: number): void {
     this.lightboxIndex = index;
     document.body.style.overflow = "hidden";
@@ -1552,13 +1414,13 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
 
   nextPhoto(): void {
     if (this.lightboxIndex === null) return;
-    this.lightboxIndex = (this.lightboxIndex + 1) % this.galleryPhotos.length;
+    this.lightboxIndex = (this.lightboxIndex + 1) % this.content.photos.length;
   }
 
   prevPhoto(): void {
     if (this.lightboxIndex === null) return;
     this.lightboxIndex =
-      (this.lightboxIndex - 1 + this.galleryPhotos.length) % this.galleryPhotos.length;
+      (this.lightboxIndex - 1 + this.content.photos.length) % this.content.photos.length;
   }
 
   pageKey(i: number): string {
