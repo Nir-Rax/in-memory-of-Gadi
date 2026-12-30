@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gadi-rahamim.co.il/sitemap.xml
+# Verified AI/GEO factual summary: https://gadi-rahamim.co.il/llms.txt
