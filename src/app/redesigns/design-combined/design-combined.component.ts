@@ -1,5 +1,13 @@
-import { Component, HostListener, OnDestroy, OnInit } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import {
+  Component,
+  HostListener,
+  Inject,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  afterNextRender,
+} from "@angular/core";
+import { CommonModule, isPlatformBrowser } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { Subscription } from "rxjs";
@@ -94,6 +102,7 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
         </div>
       </header>
 
+      <main id="main-content">
       <!-- Hero Section (Original 2-column layout with iconic pop-out circular portrait, in Deep Espresso palette) -->
       <section id="cb-hero" class="cb-hero">
         <div class="cb-hero-glow" aria-hidden="true"></div>
@@ -101,7 +110,7 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
           <div class="cb-hero-visual">
             <div class="cb-portrait-circle">
               <div class="cb-circle-halo" aria-hidden="true"></div>
-              <img [src]="content.heroCutoutImage" [alt]="content.shortName" class="cb-hero-image" />
+              <img [src]="content.heroCutoutImage" [alt]="content.heroPortraitAlt" class="cb-hero-image" />
             </div>
           </div>
 
@@ -124,6 +133,7 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
       <!-- About Section (Subtle photo-integrated interlocking zig-zag on Deep Espresso Candlelit Parchment) -->
       <section id="cb-about" class="cb-section cb-about-section">
         <div class="cb-container">
+          <h2 class="cb-sr-only">על גדי רחמים ז"ל</h2>
           <div class="cb-about-flow">
             <div class="cb-about-row cb-about-row-first">
               <div class="cb-parchment-card">
@@ -152,7 +162,7 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
                   <div class="cb-about-photo-inner">
                     <img
                       src="assets/images/personal/5.jpg"
-                      alt="גדי רחמים בילדותו"
+                      alt='גדי רחמים ז"ל בילדותו מחייך'
                       class="cb-about-photo-img-boy"
                       loading="lazy"
                     />
@@ -167,7 +177,7 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
                   <div class="cb-about-photo-inner">
                     <img
                       src="assets/images/personal/3.jpg"
-                      alt="גדי רחמים מחייך בחיק המשפחה"
+                      alt='גדי רחמים ז"ל מחייך בחיק המשפחה'
                       class="cb-about-photo-img-family"
                       loading="lazy"
                     />
@@ -209,6 +219,7 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
               <iframe
                 [src]="safeVimeoUrl"
                 [title]="content.vimeoTitle"
+                loading="lazy"
                 frameborder="0"
                 allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
                 allowfullscreen
@@ -336,7 +347,7 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
                 <span class="cb-fl"></span>
                 <span class="cb-stick"></span>
               </div>
-              <h4>{{ candle.submitterName || "אורח/ת" }}</h4>
+              <h3>{{ candle.submitterName || "אורח/ת" }}</h3>
               <time>{{ candle.lightingDate | date : "dd/MM/yyyy" }}</time>
               <p *ngIf="candle.message">{{ getMsg(candle.message, i) }}</p>
               <button
@@ -357,11 +368,29 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
           </div>
         </div>
       </section>
+      </main>
 
       <!-- Footer (Original concise centered footer in Candlelight dark styling) -->
       <footer class="cb-footer">
         <div class="cb-container">
           <p class="cb-footer-text">{{ content.footerText }}</p>
+          <nav class="cb-footer-sources" aria-label="מקורות הנצחה רשמיים">
+            <a
+              href="https://www.izkor.gov.il/%D7%92%D7%93%20%D7%A8%D7%97%D7%9E%D7%99%D7%9D/en_83d1e56b84f2e7209cce80bcf12f397c"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              דף יזכור הרשמי (משרד הביטחון)
+            </a>
+            <span class="cb-footer-sep" aria-hidden="true">·</span>
+            <a
+              href="https://www.gvura.org/a344441-%D7%A1%D7%9E-%D7%A9-%D7%92%D7%93-%D7%A8%D7%97%D7%9E%D7%99%D7%9D-%D7%96-%D7%9C"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              דף עיטור האומץ (אתר הגבורה)
+            </a>
+          </nav>
         </div>
       </footer>
 
@@ -430,6 +459,18 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
         height: 0;
         pointer-events: none;
         overflow: hidden;
+      }
+
+      .cb-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
 
       .cb-container {
@@ -1225,7 +1266,7 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
         }
       }
 
-      .cb-lit-card h4 {
+      .cb-lit-card h3 {
         margin: 0 0 2px;
         font-size: 1.08rem;
         color: var(--cb-heading);
@@ -1294,6 +1335,32 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
         margin: 0;
         color: var(--cb-muted);
         font-size: 0.98rem;
+      }
+
+      .cb-footer-sources {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px 12px;
+        font-size: 0.84rem;
+      }
+
+      .cb-footer-sources a {
+        color: var(--cb-muted);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .cb-footer-sources a:hover {
+        color: var(--cb-amber);
+        border-bottom-color: rgba(226, 167, 83, 0.45);
+      }
+
+      .cb-footer-sep {
+        color: rgba(166, 152, 136, 0.45);
       }
 
       /* Lightbox */
@@ -1595,16 +1662,24 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   private readonly betaStorageKey = "gadi_beta_battle_v1";
   private sub?: Subscription;
 
-  constructor(private sanitizer: DomSanitizer, private candleService: MemorialCandleService) {
+  constructor(
+    private sanitizer: DomSanitizer,
+    private candleService: MemorialCandleService,
+    @Inject(PLATFORM_ID) private platformId: object
+  ) {
     this.safeVimeoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.content.vimeoEmbedUrl);
+    afterNextRender(() => {
+      this.initBetaMode();
+    });
   }
 
   ngOnInit(): void {
-    this.initBetaMode();
     this.sub = this.candleService.candles$.subscribe((list) => {
       this.candles = list;
     });
-    this.candleService.ensureLoaded();
+    if (isPlatformBrowser(this.platformId)) {
+      this.candleService.ensureLoaded();
+    }
   }
 
   private initBetaMode(): void {
@@ -1630,6 +1705,7 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   toggleBetaMode(): void {
     this.isBetaMode = !this.isBetaMode;
     this.menuOpen = false;
+    if (!isPlatformBrowser(this.platformId)) return;
     try {
       if (this.isBetaMode) {
         localStorage.setItem(this.betaStorageKey, "1");
@@ -1655,7 +1731,9 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
-    document.body.style.overflow = "";
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.style.overflow = "";
+    }
   }
 
   get visiblePhotos() {
@@ -1673,6 +1751,7 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
 
   @HostListener("window:scroll")
   onScroll(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     this.isScrolled = window.scrollY > 24;
   }
 
@@ -1687,17 +1766,21 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   scrollTo(event: Event, id: string): void {
     event.preventDefault();
     this.menuOpen = false;
+    if (!isPlatformBrowser(this.platformId)) return;
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   openLightbox(index: number): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     this.lightboxIndex = index;
     document.body.style.overflow = "hidden";
   }
 
   closeLightbox(): void {
     this.lightboxIndex = null;
-    document.body.style.overflow = "";
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.style.overflow = "";
+    }
   }
 
   nextPhoto(): void {

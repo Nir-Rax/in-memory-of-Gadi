@@ -1,4 +1,5 @@
-import { Injectable } from "@angular/core";
+import { Inject, Injectable, PLATFORM_ID } from "@angular/core";
+import { isPlatformBrowser } from "@angular/common";
 import { BehaviorSubject } from "rxjs";
 import { Candle } from "../interfaces/candle.interface";
 
@@ -18,8 +19,10 @@ export class MemorialCandleService {
   candles$ = this.candlesSubject.asObservable();
   loading$ = this.loadingSubject.asObservable();
 
+  constructor(@Inject(PLATFORM_ID) private platformId: object) {}
+
   async ensureLoaded(): Promise<void> {
-    if (this.loaded) {
+    if (!isPlatformBrowser(this.platformId) || this.loaded) {
       return;
     }
     this.loaded = true;
@@ -68,6 +71,9 @@ export class MemorialCandleService {
   }
 
   async lightCandle(name: string, message: string): Promise<boolean> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
     const cleanName = name.trim();
     const cleanMessage = message.trim();
     if (!cleanName) {
