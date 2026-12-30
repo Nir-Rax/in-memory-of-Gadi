@@ -6,13 +6,18 @@ import { Subscription } from "rxjs";
 import { MEMORIAL_CONTENT } from "../memorial-content.data";
 import { MemorialCandleService } from "../memorial-candle.service";
 import { Candle } from "../../interfaces/candle.interface";
+import {
+  CombinedPalette,
+  DEFAULT_COMBINED_PALETTE,
+  TempColorPaletteComponent,
+} from "./temp-color-palette.component";
 
 @Component({
   selector: "app-design-combined",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TempColorPaletteComponent],
   template: `
-    <div class="cb-root" dir="rtl">
+    <div class="cb-root" dir="rtl" [ngStyle]="rootCssVars">
       <!-- Shared SVG Filters & Gradients for Deep Espresso Candlelit Parchment -->
       <svg class="cb-svg-defs" width="0" height="0" aria-hidden="true">
         <defs>
@@ -35,10 +40,10 @@ import { Candle } from "../../interfaces/candle.interface";
           </filter>
 
           <radialGradient id="cb-espresso-deep-grad" cx="50%" cy="44%" r="68%">
-            <stop offset="0%" stop-color="#2F2218" />
-            <stop offset="46%" stop-color="#1E1610" />
-            <stop offset="82%" stop-color="#130E0A" />
-            <stop offset="100%" stop-color="#0C0907" />
+            <stop offset="0%" [attr.stop-color]="palette.parchmentCenter" />
+            <stop offset="46%" [attr.stop-color]="palette.parchmentMid" />
+            <stop offset="82%" [attr.stop-color]="parchmentOuterColor" />
+            <stop offset="100%" [attr.stop-color]="palette.parchmentEdge" />
           </radialGradient>
         </defs>
       </svg>
@@ -99,6 +104,11 @@ import { Candle } from "../../interfaces/candle.interface";
             <div class="cb-hero-details">
               <p class="cb-hero-years">1983 – 2002</p>
               <p class="cb-hero-tagline">{{ content.heroTagline }}</p>
+            </div>
+            <div class="cb-hero-cta">
+              <a href="#cb-candles" class="cb-btn-amber cb-hero-candle-btn" (click)="scrollTo($event, 'cb-candles')">
+                הדלקת נר זיכרון
+              </a>
             </div>
           </div>
         </div>
@@ -347,6 +357,14 @@ import { Candle } from "../../interfaces/candle.interface";
         </div>
       </footer>
 
+      <!-- Temporary live color palette configurator -->
+      <app-temp-color-palette
+        *ngIf="lightboxIndex === null"
+        [palette]="palette"
+        (paletteChange)="onPaletteChange($event)"
+        (resetPalette)="onPaletteReset()"
+      ></app-temp-color-palette>
+
       <!-- Lightbox -->
       <div
         class="cb-lightbox"
@@ -378,11 +396,25 @@ import { Candle } from "../../interfaces/candle.interface";
         --cb-surface: #18120e;
         --cb-surface-warm: #211912;
         --cb-amber: #e2a753;
+        --cb-amber-hover: #f0be74;
         --cb-amber-soft: rgba(190, 134, 78, 0.28);
+        --cb-btn-text: #0e0b09;
         --cb-heading: #e8cea2;
         --cb-text: #e0d6c8;
+        --cb-subtitle: #d2c6b6;
+        --cb-parchment-text: #e0d6c8;
         --cb-muted: #a69888;
         --cb-border: rgba(224, 214, 200, 0.11);
+        --cb-border-soft: rgba(224, 214, 200, 0.08);
+        --cb-nav-bg: rgba(14, 11, 9, 0.86);
+        --cb-nav-bg-scrolled: rgba(11, 8, 6, 0.96);
+        --cb-nav-link: rgba(224, 214, 200, 0.84);
+        --cb-glow-rgb: 190, 134, 78;
+        --cb-parchment-center: #2f2218;
+        --cb-parchment-mid: #1e1610;
+        --cb-parchment-edge: #0c0907;
+        --cb-footer-bg: #080605;
+        --cb-input-bg: #0e0b09;
         font-family: "Segoe UI", "Arial Hebrew", Arial, sans-serif;
         background-color: var(--cb-bg);
         color: var(--cb-text);
@@ -411,15 +443,15 @@ import { Candle } from "../../interfaces/candle.interface";
         position: fixed;
         inset: 0 0 auto 0;
         z-index: 900;
-        background: rgba(14, 11, 9, 0.86);
+        background: var(--cb-nav-bg);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid rgba(224, 214, 200, 0.08);
+        border-bottom: 1px solid var(--cb-border-soft);
         transition: background-color 0.25s ease, box-shadow 0.25s ease;
       }
 
       .cb-navbar.scrolled {
-        background: rgba(11, 8, 6, 0.96);
+        background: var(--cb-nav-bg-scrolled);
         box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
       }
 
@@ -451,8 +483,8 @@ import { Candle } from "../../interfaces/candle.interface";
         width: 8px;
         height: 14px;
         border-radius: 50% 50% 35% 35%;
-        background: radial-gradient(circle at 50% 70%, #fff7d6, #e2a753 60%, #c26a19);
-        box-shadow: 0 0 10px rgba(226, 167, 83, 0.75);
+        background: radial-gradient(circle at 50% 70%, #fff7d6, var(--cb-amber) 60%, #c26a19);
+        box-shadow: 0 0 10px rgba(var(--cb-glow-rgb), 0.75);
       }
 
       .cb-nav-links {
@@ -465,7 +497,7 @@ import { Candle } from "../../interfaces/candle.interface";
 
       .cb-nav-links a {
         text-decoration: none;
-        color: rgba(224, 214, 200, 0.84);
+        color: var(--cb-nav-link);
         font-size: 1rem;
         font-weight: 500;
         transition: color 0.2s ease;
@@ -476,7 +508,7 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-nav-links a.cb-nav-candle {
-        color: #0e0b09;
+        color: var(--cb-btn-text);
         background: var(--cb-amber);
         padding: 6px 16px;
         border-radius: 999px;
@@ -484,12 +516,12 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-nav-links a.cb-nav-candle:hover {
-        background: #f0be74;
-        color: #0e0b09;
+        background: var(--cb-amber-hover);
+        color: var(--cb-btn-text);
       }
 
       .cb-fb {
-        color: rgba(224, 214, 200, 0.85);
+        color: var(--cb-nav-link);
         font-size: 1.45rem;
         line-height: 1;
         transition: color 0.2s ease;
@@ -532,7 +564,12 @@ import { Candle } from "../../interfaces/candle.interface";
         left: 22%;
         width: 560px;
         height: 520px;
-        background: radial-gradient(circle, rgba(190, 134, 78, 0.14) 0%, rgba(190, 134, 78, 0.03) 45%, transparent 72%);
+        background: radial-gradient(
+          circle,
+          rgba(var(--cb-glow-rgb), 0.14) 0%,
+          rgba(var(--cb-glow-rgb), 0.03) 45%,
+          transparent 72%
+        );
         pointer-events: none;
       }
 
@@ -548,7 +585,7 @@ import { Candle } from "../../interfaces/candle.interface";
         font-size: clamp(2.6rem, 4.8vw, 3.8rem);
         font-weight: 700;
         color: var(--cb-heading);
-        text-shadow: 0 2px 18px rgba(190, 134, 78, 0.09);
+        text-shadow: 0 2px 18px rgba(var(--cb-glow-rgb), 0.09);
         margin: 0 0 20px;
         line-height: 1.15;
       }
@@ -556,7 +593,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-hero-subtitle {
         font-size: 1.32rem;
         line-height: 1.75;
-        color: #d2c6b6;
+        color: var(--cb-subtitle);
         margin: 0 0 28px;
         max-width: 580px;
       }
@@ -582,6 +619,23 @@ import { Candle } from "../../interfaces/candle.interface";
         margin: 0;
       }
 
+      .cb-hero-cta {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .cb-hero-candle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        padding: 12px 30px;
+      }
+
       /* Iconic pop-out circular portrait from original hero */
       .cb-hero-visual {
         display: flex;
@@ -595,9 +649,14 @@ import { Candle } from "../../interfaces/candle.interface";
         width: 370px;
         height: 370px;
         border-radius: 50%;
-        background: radial-gradient(circle at 50% 38%, #2e2218 0%, #19120d 72%, #0e0b09 100%);
-        border: 1.5px solid rgba(190, 134, 78, 0.36);
-        box-shadow: 0 0 65px rgba(190, 134, 78, 0.14), inset 0 0 36px rgba(190, 134, 78, 0.08);
+        background: radial-gradient(
+          circle at 50% 38%,
+          var(--cb-parchment-center) 0%,
+          var(--cb-parchment-mid) 72%,
+          var(--cb-bg) 100%
+        );
+        border: 1.5px solid rgba(var(--cb-glow-rgb), 0.36);
+        box-shadow: 0 0 65px rgba(var(--cb-glow-rgb), 0.14), inset 0 0 36px rgba(var(--cb-glow-rgb), 0.08);
         display: flex;
         align-items: flex-end;
         justify-content: center;
@@ -607,7 +666,7 @@ import { Candle } from "../../interfaces/candle.interface";
         position: absolute;
         inset: -14px;
         border-radius: 50%;
-        border: 1px dashed rgba(190, 134, 78, 0.24);
+        border: 1px dashed rgba(var(--cb-glow-rgb), 0.24);
         pointer-events: none;
       }
 
@@ -637,12 +696,12 @@ import { Candle } from "../../interfaces/candle.interface";
         font-size: clamp(1.9rem, 3.2vw, 2.55rem);
         font-weight: 700;
         color: var(--cb-heading);
-        text-shadow: 0 2px 18px rgba(190, 134, 78, 0.09);
+        text-shadow: 0 2px 18px rgba(var(--cb-glow-rgb), 0.09);
         text-align: center;
         margin: 0 0 38px;
       }
 
-      /* About — Original Staggered Diagonal 2-Block Composition on Deep Espresso Candlelit Parchment */
+      /* About — Original Staggered Diagonal 2-Block Composition on Candlelit Parchment */
       .cb-about-section {
         padding-top: 40px;
       }
@@ -658,7 +717,7 @@ import { Candle } from "../../interfaces/candle.interface";
         position: relative;
         isolation: isolate;
         padding: 44px 46px;
-        color: #e0d6c8;
+        color: var(--cb-parchment-text);
       }
 
       .cb-parchment-card::before,
@@ -667,7 +726,7 @@ import { Candle } from "../../interfaces/candle.interface";
         position: absolute;
         inset: -18px;
         z-index: -2;
-        background: radial-gradient(ellipse at 50% 48%, rgba(190, 134, 78, 0.06), transparent 68%);
+        background: radial-gradient(ellipse at 50% 48%, rgba(var(--cb-glow-rgb), 0.06), transparent 68%);
         pointer-events: none;
       }
 
@@ -690,7 +749,8 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-card-accent {
         width: 44px;
         height: 2px;
-        background: linear-gradient(270deg, rgba(226, 167, 83, 0.72), transparent);
+        background: linear-gradient(270deg, var(--cb-amber), transparent);
+        opacity: 0.72;
         margin-bottom: 18px;
       }
 
@@ -698,7 +758,7 @@ import { Candle } from "../../interfaces/candle.interface";
         margin: 0;
         font-size: 1.16rem;
         line-height: 1.9;
-        color: #e0d6c8;
+        color: var(--cb-parchment-text);
       }
 
       /* Gallery — Original 3-column desktop grid + collapsible mobile */
@@ -778,7 +838,7 @@ import { Candle } from "../../interfaces/candle.interface";
         padding: 12px;
         border-radius: 16px;
         background: var(--cb-surface);
-        border: 1px solid rgba(190, 134, 78, 0.22);
+        border: 1px solid rgba(var(--cb-glow-rgb), 0.22);
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       }
 
@@ -797,21 +857,21 @@ import { Candle } from "../../interfaces/candle.interface";
         height: 100%;
       }
 
-      /* Battle Story — Original cohesive single-sheet narrative flow on Deep Espresso Candlelit Parchment */
+      /* Battle Story — Original cohesive single-sheet narrative flow on Candlelit Parchment (+50px bottom) */
       .cb-story-sheet {
         position: relative;
         isolation: isolate;
         max-width: 940px;
         margin: 0 auto;
-        padding: 64px 68px;
-        color: #e0d6c8;
+        padding: 64px 68px 114px;
+        color: var(--cb-parchment-text);
       }
 
       .cb-story-title {
         margin-bottom: 16px;
-        color: #e8cea2;
+        color: var(--cb-heading);
         font-weight: 800;
-        text-shadow: 0 2px 18px rgba(190, 134, 78, 0.09);
+        text-shadow: 0 2px 18px rgba(var(--cb-glow-rgb), 0.09);
       }
 
       .cb-story-divider {
@@ -825,7 +885,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-story-body p {
         font-size: 1.14rem;
         line-height: 1.92;
-        color: #e0d6c8;
+        color: var(--cb-parchment-text);
         margin: 0 0 22px;
       }
 
@@ -837,7 +897,7 @@ import { Candle } from "../../interfaces/candle.interface";
         margin-top: 34px;
         padding: 22px 26px;
         border-radius: 12px;
-        background: rgba(190, 134, 78, 0.09);
+        background: rgba(var(--cb-glow-rgb), 0.09);
         border-right: 3px solid var(--cb-amber);
         display: flex;
         align-items: center;
@@ -860,7 +920,7 @@ import { Candle } from "../../interfaces/candle.interface";
 
       /* Candle Sanctuary (Candlelight candle wall & pagination) */
       .cb-sanctuary {
-        background: radial-gradient(circle at 50% 0%, rgba(190, 134, 78, 0.08), transparent 55%), var(--cb-bg);
+        background: radial-gradient(circle at 50% 0%, rgba(var(--cb-glow-rgb), 0.08), transparent 55%), var(--cb-bg);
       }
 
       .cb-candle-head {
@@ -904,7 +964,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-form input,
       .cb-form textarea {
         width: 100%;
-        background: #0e0b09;
+        background: var(--cb-input-bg);
         border: 1px solid var(--cb-border);
         border-radius: 10px;
         padding: 12px 14px;
@@ -921,7 +981,7 @@ import { Candle } from "../../interfaces/candle.interface";
 
       .cb-btn-amber {
         background: var(--cb-amber);
-        color: #0e0b09;
+        color: var(--cb-btn-text);
         border: 1px solid var(--cb-amber);
         border-radius: 999px;
         padding: 12px 28px;
@@ -932,9 +992,10 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-btn-amber:hover:not(:disabled) {
-        background: #f0be74;
+        background: var(--cb-amber-hover);
+        color: var(--cb-btn-text);
         transform: translateY(-1px);
-        box-shadow: 0 10px 26px rgba(190, 134, 78, 0.28);
+        box-shadow: 0 10px 26px rgba(var(--cb-glow-rgb), 0.28);
       }
 
       .cb-btn-amber:disabled {
@@ -980,7 +1041,7 @@ import { Candle } from "../../interfaces/candle.interface";
       }
 
       .cb-lit-card {
-        background: linear-gradient(180deg, rgba(190, 134, 78, 0.07) 0%, var(--cb-surface) 48%);
+        background: linear-gradient(180deg, rgba(var(--cb-glow-rgb), 0.07) 0%, var(--cb-surface) 48%);
         border: 1px solid var(--cb-border);
         border-radius: 16px;
         padding: 26px 22px;
@@ -1012,7 +1073,7 @@ import { Candle } from "../../interfaces/candle.interface";
         width: 46px;
         height: 46px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(226, 167, 83, 0.42) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(var(--cb-glow-rgb), 0.42) 0%, transparent 70%);
         animation: cbPulse 2.4s ease-in-out infinite alternate;
       }
 
@@ -1068,7 +1129,7 @@ import { Candle } from "../../interfaces/candle.interface";
       .cb-lit-card p {
         margin: 0;
         font-size: 0.98rem;
-        color: #d2c6b6;
+        color: var(--cb-subtitle);
         line-height: 1.65;
         white-space: pre-line;
       }
@@ -1112,7 +1173,7 @@ import { Candle } from "../../interfaces/candle.interface";
 
       /* Footer */
       .cb-footer {
-        background: #080605;
+        background: var(--cb-footer-bg);
         border-top: 1px solid var(--cb-border);
         padding: 32px 0;
         text-align: center;
@@ -1218,6 +1279,9 @@ import { Candle } from "../../interfaces/candle.interface";
         .cb-hero-years {
           text-align: center;
         }
+        .cb-hero-cta {
+          justify-content: center;
+        }
         .cb-portrait-circle {
           width: 300px;
           height: 300px;
@@ -1244,7 +1308,7 @@ import { Candle } from "../../interfaces/candle.interface";
           right: 0;
           left: 0;
           margin: 0;
-          background: #120e0b;
+          background: var(--cb-nav-bg-scrolled);
           border-bottom: 1px solid var(--cb-border);
           flex-direction: column;
           padding: 20px;
@@ -1282,7 +1346,7 @@ import { Candle } from "../../interfaces/candle.interface";
           aspect-ratio: 4 / 3;
         }
         .cb-story-sheet {
-          padding: 44px 28px;
+          padding: 44px 28px 94px;
         }
         .cb-medal-callout {
           flex-direction: column;
@@ -1316,13 +1380,21 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   submitting = false;
   submitted = false;
 
+  palette: CombinedPalette = { ...DEFAULT_COMBINED_PALETTE };
+  parchmentOuterColor = "#130E0A";
+  rootCssVars: Record<string, string> = {};
+  private readonly paletteStorageKey = "gadi_combined_temp_palette_v1";
+
   private sub?: Subscription;
 
   constructor(private sanitizer: DomSanitizer, private candleService: MemorialCandleService) {
     this.safeVimeoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.content.vimeoEmbedUrl);
+    this.syncPaletteStyles();
   }
 
   ngOnInit(): void {
+    this.loadSavedPalette();
+    this.syncPaletteStyles();
     this.sub = this.candleService.candles$.subscribe((list) => {
       this.candles = list;
     });
@@ -1332,6 +1404,108 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
     document.body.style.overflow = "";
+  }
+
+  onPaletteChange(next: CombinedPalette): void {
+    this.palette = { ...next };
+    this.syncPaletteStyles();
+    try {
+      localStorage.setItem(this.paletteStorageKey, JSON.stringify(this.palette));
+    } catch {
+      // ignore storage quota or privacy restrictions
+    }
+  }
+
+  onPaletteReset(): void {
+    this.palette = { ...DEFAULT_COMBINED_PALETTE };
+    try {
+      localStorage.removeItem(this.paletteStorageKey);
+    } catch {
+      // ignore storage errors
+    }
+    this.syncPaletteStyles();
+  }
+
+  private loadSavedPalette(): void {
+    try {
+      const raw = localStorage.getItem(this.paletteStorageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as Partial<CombinedPalette>;
+      if (!parsed || typeof parsed !== "object") return;
+      const next: CombinedPalette = { ...DEFAULT_COMBINED_PALETTE };
+      for (const key of Object.keys(DEFAULT_COMBINED_PALETTE) as (keyof CombinedPalette)[]) {
+        const val = parsed[key];
+        if (typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim())) {
+          next[key] = val.trim().toUpperCase();
+        }
+      }
+      this.palette = next;
+    } catch {
+      this.palette = { ...DEFAULT_COMBINED_PALETTE };
+    }
+  }
+
+  private syncPaletteStyles(): void {
+    const p = this.palette;
+    const bgRgb = this.hexToRgb(p.bg);
+    const bgDeepRgb = this.hexToRgb(p.bgDeep);
+    const textRgb = this.hexToRgb(p.text);
+    const glowRgb = this.hexToRgb(p.glow);
+
+    this.parchmentOuterColor = this.mixHex(p.parchmentMid, p.parchmentEdge, 0.58);
+
+    this.rootCssVars = {
+      "--cb-bg": p.bg,
+      "--cb-bg-deep": p.bgDeep,
+      "--cb-surface": p.surface,
+      "--cb-surface-warm": this.mixHex(p.surface, p.parchmentCenter, 0.42),
+      "--cb-amber": p.accent,
+      "--cb-amber-hover": this.mixHex(p.accent, "#FFFFFF", 0.18),
+      "--cb-amber-soft": `rgba(${glowRgb.r}, ${glowRgb.g}, ${glowRgb.b}, 0.28)`,
+      "--cb-btn-text": this.getContrastText(p.accent),
+      "--cb-heading": p.heading,
+      "--cb-text": p.text,
+      "--cb-subtitle": this.mixHex(p.text, p.muted, 0.24),
+      "--cb-parchment-text": p.parchmentText,
+      "--cb-muted": p.muted,
+      "--cb-border": `rgba(${textRgb.r}, ${textRgb.g}, ${textRgb.b}, 0.11)`,
+      "--cb-border-soft": `rgba(${textRgb.r}, ${textRgb.g}, ${textRgb.b}, 0.08)`,
+      "--cb-nav-bg": `rgba(${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}, 0.86)`,
+      "--cb-nav-bg-scrolled": `rgba(${bgDeepRgb.r}, ${bgDeepRgb.g}, ${bgDeepRgb.b}, 0.96)`,
+      "--cb-nav-link": `rgba(${textRgb.r}, ${textRgb.g}, ${textRgb.b}, 0.84)`,
+      "--cb-glow-rgb": `${glowRgb.r}, ${glowRgb.g}, ${glowRgb.b}`,
+      "--cb-parchment-center": p.parchmentCenter,
+      "--cb-parchment-mid": p.parchmentMid,
+      "--cb-parchment-edge": p.parchmentEdge,
+      "--cb-footer-bg": this.mixHex(p.bgDeep, "#000000", 0.22),
+      "--cb-input-bg": p.bg,
+    };
+  }
+
+  private hexToRgb(hex: string): { r: number; g: number; b: number } {
+    const clean = hex.replace("#", "");
+    const value = /^[0-9a-fA-F]{6}$/.test(clean) ? clean : "000000";
+    return {
+      r: parseInt(value.slice(0, 2), 16),
+      g: parseInt(value.slice(2, 4), 16),
+      b: parseInt(value.slice(4, 6), 16),
+    };
+  }
+
+  private mixHex(hexA: string, hexB: string, ratio: number): string {
+    const a = this.hexToRgb(hexA);
+    const b = this.hexToRgb(hexB);
+    const t = Math.max(0, Math.min(1, ratio));
+    const r = Math.round(a.r + (b.r - a.r) * t);
+    const g = Math.round(a.g + (b.g - a.g) * t);
+    const bl = Math.round(a.b + (b.b - a.b) * t);
+    return `#${[r, g, bl].map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  }
+
+  private getContrastText(hex: string): string {
+    const { r, g, b } = this.hexToRgb(hex);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.56 ? "#120E0B" : "#F8F4EC";
   }
 
   get totalPages(): number {
