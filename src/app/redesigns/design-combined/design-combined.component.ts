@@ -6,10 +6,12 @@ import { Subscription } from "rxjs";
 import { MEMORIAL_CONTENT } from "../memorial-content.data";
 import { MemorialCandleService } from "../memorial-candle.service";
 import { Candle } from "../../interfaces/candle.interface";
+import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
+
 @Component({
   selector: "app-design-combined",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BetaBattleComponent],
   template: `
     <div class="cb-root" dir="rtl">
       <!-- Shared SVG Filters & Gradients for Deep Espresso Candlelit Parchment -->
@@ -69,15 +71,26 @@ import { Candle } from "../../interfaces/candle.interface";
             <a href="#cb-candles" class="cb-nav-candle" (click)="scrollTo($event, 'cb-candles')">הדלקת נר</a>
           </nav>
 
-          <a
-            [href]="content.facebookGroupUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cb-fb"
-            aria-label="קבוצת הפייסבוק לזכרו של גדי"
-          >
-            <i class="fab fa-facebook-square"></i>
-          </a>
+          <div class="cb-nav-actions">
+            <button
+              type="button"
+              class="cb-beta-toggle"
+              [class.active]="isBetaMode"
+              (click)="toggleBetaMode()"
+              [attr.aria-pressed]="isBetaMode"
+            >
+              {{ isBetaMode ? "חזרה לאתר הרגיל" : "גרסת בטא" }}
+            </button>
+            <a
+              [href]="content.facebookGroupUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cb-fb"
+              aria-label="קבוצת הפייסבוק לזכרו של גדי"
+            >
+              <i class="fab fa-facebook-square"></i>
+            </a>
+          </div>
         </div>
       </header>
 
@@ -234,40 +247,45 @@ import { Candle } from "../../interfaces/candle.interface";
         </div>
       </section>
 
-      <!-- Battle Story Section (Original single cohesive flowing narrative sheet on Deep Espresso Candlelit Parchment) -->
-      <section id="cb-battle-story" class="cb-section cb-section-deep">
-        <div class="cb-container">
-          <div class="cb-story-sheet">
-            <svg class="cb-parchment-svg" viewBox="0 0 800 900" preserveAspectRatio="none" aria-hidden="true">
-              <g filter="url(#cb-espresso-edge-tall)">
-                <path
-                  d="M22,12 Q210,6 402,11 Q605,15 778,10 Q786,230 780,452 Q788,680 779,884 Q590,891 398,886 Q205,880 20,887 Q13,670 21,448 Q12,225 22,12 Z"
-                  fill="url(#cb-espresso-deep-grad)"
-                />
-                <path
-                  d="M22,12 Q210,6 402,11 Q605,15 778,10 Q786,230 780,452 Q788,680 779,884 Q590,891 398,886 Q205,880 20,887 Q13,670 21,448 Q12,225 22,12 Z"
-                  fill="#ecc78a"
-                  opacity="0.15"
-                  filter="url(#cb-espresso-grain)"
-                />
-              </g>
-            </svg>
-            <div class="cb-parchment-content">
-              <h2 class="cb-section-title cb-story-title">סיפור הגבורה</h2>
-              <div class="cb-story-divider" aria-hidden="true"></div>
+      <!-- Battle Story Section (default untouched; swapped to BetaBattleComponent when isBetaMode is active) -->
+      <ng-container *ngIf="!isBetaMode; else betaBattleSection">
+        <section id="cb-battle-story" class="cb-section cb-section-deep">
+          <div class="cb-container">
+            <div class="cb-story-sheet">
+              <svg class="cb-parchment-svg" viewBox="0 0 800 900" preserveAspectRatio="none" aria-hidden="true">
+                <g filter="url(#cb-espresso-edge-tall)">
+                  <path
+                    d="M22,12 Q210,6 402,11 Q605,15 778,10 Q786,230 780,452 Q788,680 779,884 Q590,891 398,886 Q205,880 20,887 Q13,670 21,448 Q12,225 22,12 Z"
+                    fill="url(#cb-espresso-deep-grad)"
+                  />
+                  <path
+                    d="M22,12 Q210,6 402,11 Q605,15 778,10 Q786,230 780,452 Q788,680 779,884 Q590,891 398,886 Q205,880 20,887 Q13,670 21,448 Q12,225 22,12 Z"
+                    fill="#ecc78a"
+                    opacity="0.15"
+                    filter="url(#cb-espresso-grain)"
+                  />
+                </g>
+              </svg>
+              <div class="cb-parchment-content">
+                <h2 class="cb-section-title cb-story-title">סיפור הגבורה</h2>
+                <div class="cb-story-divider" aria-hidden="true"></div>
 
-              <div class="cb-story-body">
-                <p *ngFor="let ch of content.battleChapters">{{ ch.text }}</p>
-              </div>
+                <div class="cb-story-body">
+                  <p *ngFor="let ch of content.battleChapters">{{ ch.text }}</p>
+                </div>
 
-              <div class="cb-medal-callout">
-                <span class="cb-medal-icon" aria-hidden="true"><i class="fas fa-award"></i></span>
-                <p>{{ content.medalCitation }}</p>
+                <div class="cb-medal-callout">
+                  <span class="cb-medal-icon" aria-hidden="true"><i class="fas fa-award"></i></span>
+                  <p>{{ content.medalCitation }}</p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </ng-container>
+      <ng-template #betaBattleSection>
+        <app-beta-battle id="cb-battle-story" class="cb-beta-anchor"></app-beta-battle>
+      </ng-template>
 
       <!-- Candle Memorial Section (Candlelight glowing Candle Sanctuary + clean pagination) -->
       <section id="cb-candles" class="cb-section cb-sanctuary">
@@ -468,6 +486,7 @@ import { Candle } from "../../interfaces/candle.interface";
         border-radius: 50% 50% 35% 35%;
         background: radial-gradient(circle at 50% 70%, #fff7d6, var(--cb-amber) 60%, #c26a19);
         box-shadow: 0 0 10px rgba(var(--cb-glow-rgb), 0.75);
+        animation: cbFlicker 1.3s ease-in-out infinite alternate;
       }
 
       .cb-nav-links {
@@ -512,6 +531,43 @@ import { Candle } from "../../interfaces/candle.interface";
 
       .cb-fb:hover {
         color: var(--cb-amber);
+      }
+
+      .cb-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .cb-beta-toggle {
+        background: transparent;
+        color: var(--cb-muted);
+        border: 1px solid rgba(224, 214, 200, 0.22);
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 0.76rem;
+        font-weight: 500;
+        line-height: 1.25;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .cb-beta-toggle:hover {
+        color: var(--cb-heading);
+        border-color: rgba(226, 167, 83, 0.5);
+      }
+
+      .cb-beta-toggle.active {
+        color: var(--cb-amber);
+        border-color: rgba(226, 167, 83, 0.6);
+        background: rgba(226, 167, 83, 0.1);
+      }
+
+      .cb-beta-anchor {
+        display: block;
+        scroll-margin-top: 60px;
       }
 
       .cb-toggler {
@@ -1151,10 +1207,10 @@ import { Candle } from "../../interfaces/candle.interface";
 
       @keyframes cbFlicker {
         0% {
-          transform: scale(0.96, 1.02) rotate(-2deg);
+          transform: scale(0.96, 1.02) rotate(-3.2deg);
         }
         100% {
-          transform: scale(1.06, 0.96) rotate(2deg);
+          transform: scale(1.06, 0.96) rotate(3.2deg);
         }
       }
 
@@ -1437,9 +1493,17 @@ import { Candle } from "../../interfaces/candle.interface";
           width: 288px;
           height: 288px;
         }
-        .cb-section {
+        .cb-section,
+        .cb-beta-anchor {
           padding: 56px 0;
           scroll-margin-top: 54px;
+        }
+        .cb-beta-anchor {
+          padding: 0;
+        }
+        .cb-beta-toggle {
+          font-size: 0.72rem;
+          padding: 4px 9px;
         }
         .cb-parchment-card {
           padding: 40px 26px;
@@ -1527,6 +1591,8 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   submitting = false;
   submitted = false;
 
+  isBetaMode = false;
+  private readonly betaStorageKey = "gadi_beta_battle_v1";
   private sub?: Subscription;
 
   constructor(private sanitizer: DomSanitizer, private candleService: MemorialCandleService) {
@@ -1534,10 +1600,57 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.initBetaMode();
     this.sub = this.candleService.candles$.subscribe((list) => {
       this.candles = list;
     });
     this.candleService.ensureLoaded();
+  }
+
+  private initBetaMode(): void {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const betaParam = params.get("beta");
+      if (betaParam === "1") {
+        this.isBetaMode = true;
+        localStorage.setItem(this.betaStorageKey, "1");
+        return;
+      }
+      if (betaParam === "0") {
+        this.isBetaMode = false;
+        localStorage.removeItem(this.betaStorageKey);
+        return;
+      }
+      this.isBetaMode = localStorage.getItem(this.betaStorageKey) === "1";
+    } catch {
+      this.isBetaMode = false;
+    }
+  }
+
+  toggleBetaMode(): void {
+    this.isBetaMode = !this.isBetaMode;
+    this.menuOpen = false;
+    try {
+      if (this.isBetaMode) {
+        localStorage.setItem(this.betaStorageKey, "1");
+      } else {
+        localStorage.removeItem(this.betaStorageKey);
+      }
+      const url = new URL(window.location.href);
+      if (this.isBetaMode) {
+        url.searchParams.set("beta", "1");
+      } else {
+        url.searchParams.delete("beta");
+      }
+      window.history.replaceState({}, "", url.toString());
+    } catch {
+      // ignore storage or history restrictions
+    }
+    if (this.isBetaMode) {
+      setTimeout(() => {
+        document.getElementById("cb-battle-story")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 40);
+    }
   }
 
   ngOnDestroy(): void {
