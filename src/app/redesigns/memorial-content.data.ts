@@ -25,14 +25,13 @@ export const MEMORIAL_CONTENT = {
     "https://player.vimeo.com/video/1034323172?badge=0&autopause=0&player_id=0&app_id=58479",
   vimeoTitle: 'גדי רחמים ז"ל - סרט הנצחה',
   videoHlsUrl: "video/memorial/master.m3u8",
-  videoPosterUrl: "video/memorial/poster.jpg",
+  videoPosterUrl: "video/memorial/poster.jpg?v=2",
   videoTitle: 'סרט הנצחה — סמ"ש גד (גדי) רחמים ז"ל',
   videoDurationLabel: "27:48",
   videoAspectRatio: "5 / 4",
   videoDownloadUrl:
     "https://github.com/Nir-Rax/in-memory-of-Gadi/releases/download/video-v1/gadi-rahamim-memorial-film.mp4",
   videoDownloadFilename: "gadi-rahamim-memorial-film.mp4",
-  videoDownloadSizeLabel: "218 MB",
   footerText: "תודה על הביקור באתר ההנצחה של גדי רחמים",
 
   highlights: [
