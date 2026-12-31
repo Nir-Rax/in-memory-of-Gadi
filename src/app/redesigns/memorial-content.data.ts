@@ -25,7 +25,7 @@ export const MEMORIAL_CONTENT = {
     "https://player.vimeo.com/video/1034323172?badge=0&autopause=0&player_id=0&app_id=58479",
   vimeoTitle: 'גדי רחמים ז"ל - סרט הנצחה',
   videoHlsUrl: "video/memorial/master.m3u8",
-  videoPosterUrl: "video/memorial/poster.jpg?v=2",
+  videoPosterUrl: "video/memorial/poster.jpg?v=3",
   videoTitle: 'סרט הנצחה — סמ"ש גד (גדי) רחמים ז"ל',
   videoDurationLabel: "27:48",
   videoAspectRatio: "5 / 4",
