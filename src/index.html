@@ -145,6 +145,49 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
     />
+    <style>
+      html.gadi-tv-boot,
+      html.gadi-tv-boot body {
+        background-color: #000 !important;
+        overflow: hidden !important;
+      }
+      html.gadi-tv-boot app-design-combined,
+      html.gadi-tv-boot .cb-root {
+        visibility: hidden !important;
+        opacity: 0 !important;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var KEY = "gadi_tv_mode_override_v1";
+          var params = new URLSearchParams(window.location.search);
+          var tvParam = (params.get("tv") || "").toLowerCase();
+          var isTvPath = /^\/tv\/?$/i.test(window.location.pathname);
+          if (tvParam === "0" || tvParam === "false") {
+            return;
+          }
+          var forceTv = tvParam === "1" || tvParam === "true" || isTvPath;
+          if (!forceTv && window.sessionStorage.getItem(KEY) === "0") {
+            return;
+          }
+          var ua = navigator.userAgent || "";
+          var isTvUa =
+            /\b(android[\s_-]*tv|google[\s_-]*tv|smart[\s_-]*tv|aft[a-z0-9]+|fire[\s_-]*tv|bravia|mibox\d*|mi[\s_-]*box\d*|mitv\d*|shield|chromecast|crkey|tv[\s_-]*bro|browsehere|puffin[\s_-]*tv|jiopages|odin|leanback|large[\s_-]*screen|tizen|web0s|webos|netcast|viera|aquos|hbbtv|opera[\s_-]*tv)\b/i.test(
+              ua
+            );
+          var isGenericAndroidTv =
+            /android/i.test(ua) &&
+            !/mobile/i.test(ua) &&
+            (navigator.maxTouchPoints || 0) === 0 &&
+            window.screen.width >= 960 &&
+            window.screen.width > window.screen.height;
+          if (forceTv || isTvUa || isGenericAndroidTv) {
+            document.documentElement.classList.add("gadi-tv-boot");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <app-root>טוען...</app-root>

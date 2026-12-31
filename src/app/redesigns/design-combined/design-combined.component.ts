@@ -9,17 +9,18 @@ import {
 } from "@angular/core";
 import { CommonModule, isPlatformBrowser } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { Subscription } from "rxjs";
 import { MEMORIAL_CONTENT } from "../memorial-content.data";
 import { MemorialCandleService } from "../memorial-candle.service";
 import { Candle } from "../../interfaces/candle.interface";
 import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
+import { MemorialVideoPlayerComponent } from "../memorial-video-player/memorial-video-player.component";
+import { detectTvMode } from "../tv-mode.util";
 
 @Component({
   selector: "app-design-combined",
   standalone: true,
-  imports: [CommonModule, FormsModule, BetaBattleComponent],
+  imports: [CommonModule, FormsModule, BetaBattleComponent, MemorialVideoPlayerComponent],
   template: `
     <div class="cb-root" dir="rtl">
       <!-- Shared SVG Filters & Gradients for Deep Espresso Candlelit Parchment -->
@@ -210,20 +211,19 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
         </div>
       </section>
 
-      <!-- Videos Section (Original centered single Vimeo memorial video in Candlelight cinema frame) -->
+      <!-- Videos Section (Self-hosted HLS memorial video in Candlelight cinema frame) -->
       <section id="cb-videos" class="cb-section cb-section-deep">
         <div class="cb-container">
           <h2 class="cb-section-title">סרטון הנצחה</h2>
           <div class="cb-video-wrap">
             <div class="cb-video-aspect">
-              <iframe
-                [src]="safeVimeoUrl"
-                [title]="content.vimeoTitle"
-                loading="lazy"
-                frameborder="0"
-                allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
-                allowfullscreen
-              ></iframe>
+              <app-memorial-video-player
+                [src]="content.videoHlsUrl"
+                [poster]="content.videoPosterUrl"
+                [title]="content.videoTitle"
+                [durationLabel]="content.videoDurationLabel"
+                [aspectRatio]="content.videoAspectRatio"
+              ></app-memorial-video-player>
             </div>
           </div>
         </div>
@@ -979,9 +979,9 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
         margin-top: 32px;
       }
 
-      /* Video — Original centered 9-col Vimeo showcase */
+      /* Video — Centered self-hosted HLS memorial showcase */
       .cb-video-wrap {
-        max-width: 920px;
+        max-width: min(920px, calc((100vh - 130px) * 1.25));
         margin: 0 auto;
         padding: 12px;
         border-radius: 16px;
@@ -992,17 +992,9 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
 
       .cb-video-aspect {
         position: relative;
-        padding-top: 66.67%;
         border-radius: 10px;
         overflow: hidden;
         background: #000;
-      }
-
-      .cb-video-aspect iframe {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
       }
 
       /* Battle Story — Original cohesive single-sheet narrative flow on Candlelit Parchment (+50px top & bottom) */
@@ -1642,7 +1634,6 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
 })
 export class DesignCombinedComponent implements OnInit, OnDestroy {
   readonly content = MEMORIAL_CONTENT;
-  safeVimeoUrl: SafeResourceUrl;
   isScrolled = false;
   menuOpen = false;
   showAllPhotos = false;
@@ -1663,11 +1654,9 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   private sub?: Subscription;
 
   constructor(
-    private sanitizer: DomSanitizer,
     private candleService: MemorialCandleService,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
-    this.safeVimeoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.content.vimeoEmbedUrl);
     afterNextRender(() => {
       this.initBetaMode();
     });
@@ -1677,7 +1666,7 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
     this.sub = this.candleService.candles$.subscribe((list) => {
       this.candles = list;
     });
-    if (isPlatformBrowser(this.platformId)) {
+    if (isPlatformBrowser(this.platformId) && !detectTvMode().active) {
       this.candleService.ensureLoaded();
     }
   }
