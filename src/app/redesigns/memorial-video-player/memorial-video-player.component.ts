@@ -1089,7 +1089,7 @@ export class MemorialVideoPlayerComponent implements OnDestroy {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: this.title,
         artist: 'לזכרו של סמ"ש גד (גדי) רחמים ז"ל',
-        artwork: [{ src: absPoster, sizes: "720x576", type: "image/jpeg" }],
+        artwork: [{ src: absPoster, sizes: "1024x576", type: "image/jpeg" }],
       });
       navigator.mediaSession.setActionHandler("play", () => this.togglePlay(true));
       navigator.mediaSession.setActionHandler("pause", () => this.togglePlay(false));
