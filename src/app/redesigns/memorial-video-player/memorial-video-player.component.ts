@@ -72,10 +72,7 @@ interface WebkitVideoElement extends HTMLVideoElement {
         [style.background-image]="'url(' + poster + ')'"
       >
         <div class="mvp-poster-scrim"></div>
-        <div class="mvp-poster-top">
-          <span class="mvp-title-chip">{{ title }}</span>
-          <span class="mvp-duration-chip" *ngIf="durationLabel">{{ durationLabel }}</span>
-        </div>
+        <span class="mvp-duration-chip" *ngIf="durationLabel">{{ durationLabel }}</span>
 
         <button
           type="button"
@@ -380,7 +377,7 @@ interface WebkitVideoElement extends HTMLVideoElement {
         position: absolute;
         inset: 0;
         background-size: cover;
-        background-position: center 25%;
+        background-position: center center;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -391,49 +388,30 @@ interface WebkitVideoElement extends HTMLVideoElement {
       .mvp-poster-scrim {
         position: absolute;
         inset: 0;
-        background:
-          radial-gradient(circle at center, rgba(14, 11, 9, 0.18) 0%, rgba(10, 8, 6, 0.68) 72%, rgba(8, 6, 5, 0.85) 100%),
-          linear-gradient(to bottom, rgba(10, 8, 6, 0.65) 0%, transparent 32%, rgba(10, 8, 6, 0.82) 100%);
-      }
-
-      .mvp-poster-top {
-        position: absolute;
-        top: 16px;
-        right: 16px;
-        left: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        z-index: 2;
-      }
-
-      .mvp-title-chip {
-        background: rgba(14, 11, 9, 0.74);
-        border: 1px solid rgba(226, 167, 83, 0.28);
-        color: #f3e4c6;
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        padding: 6px 14px;
-        border-radius: 999px;
-        font-size: 0.92rem;
-        font-weight: 600;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        background: radial-gradient(
+          circle at center,
+          rgba(14, 11, 9, 0.04) 0%,
+          rgba(10, 8, 6, 0.16) 65%,
+          rgba(8, 6, 5, 0.42) 100%
+        );
       }
 
       .mvp-duration-chip {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        z-index: 2;
         direction: ltr;
-        background: rgba(14, 11, 9, 0.78);
-        border: 1px solid rgba(224, 214, 200, 0.22);
-        color: #e8cea2;
-        padding: 5px 11px;
+        background: rgba(14, 11, 9, 0.82);
+        border: 1px solid rgba(224, 214, 200, 0.25);
+        color: #f3e4c6;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        padding: 4px 10px;
         border-radius: 999px;
-        font-size: 0.84rem;
+        font-size: 0.82rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-        flex-shrink: 0;
       }
 
       .mvp-big-play {
@@ -826,18 +804,11 @@ interface WebkitVideoElement extends HTMLVideoElement {
       }
 
       @media (max-width: 576px) {
-        .mvp-poster-top {
-          top: 10px;
-          right: 10px;
-          left: 10px;
-        }
-        .mvp-title-chip {
-          font-size: 0.78rem;
-          padding: 4px 10px;
-        }
         .mvp-duration-chip {
-          font-size: 0.74rem;
-          padding: 4px 8px;
+          bottom: 10px;
+          left: 10px;
+          font-size: 0.72rem;
+          padding: 3px 8px;
         }
         .mvp-big-play {
           width: 68px;
