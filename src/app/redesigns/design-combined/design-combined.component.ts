@@ -223,8 +223,27 @@ import { detectTvMode } from "../tv-mode.util";
                 [title]="content.videoTitle"
                 [durationLabel]="content.videoDurationLabel"
                 [aspectRatio]="content.videoAspectRatio"
+                [downloadUrl]="content.videoDownloadUrl"
+                [downloadFilename]="content.videoDownloadFilename"
               ></app-memorial-video-player>
             </div>
+          </div>
+          <div class="cb-video-actions">
+            <a
+              class="cb-video-download-btn"
+              [href]="content.videoDownloadUrl"
+              [attr.download]="content.videoDownloadFilename"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>הורדת סרטון ההנצחה לצפייה אופליין</span>
+              <span class="cb-video-download-meta" dir="ltr">MP4 • {{ content.videoDownloadSizeLabel }}</span>
+            </a>
           </div>
         </div>
       </section>
@@ -995,6 +1014,51 @@ import { detectTvMode } from "../tv-mode.util";
         border-radius: 10px;
         overflow: hidden;
         background: #000;
+      }
+
+      .cb-video-actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .cb-video-download-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 11px 24px;
+        border-radius: 999px;
+        background: rgba(24, 18, 14, 0.92);
+        border: 1px solid rgba(var(--cb-glow-rgb), 0.38);
+        color: var(--cb-heading);
+        font-size: 0.96rem;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+          box-shadow 0.2s ease, transform 0.2s ease;
+      }
+
+      .cb-video-download-btn:hover,
+      .cb-video-download-btn:focus-visible {
+        background: rgba(33, 25, 18, 0.98);
+        border-color: var(--cb-amber);
+        color: #f6e6c6;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(226, 167, 83, 0.2);
+        transform: translateY(-1px);
+        outline: none;
+      }
+
+      .cb-video-download-meta {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--cb-subtitle);
+        background: rgba(226, 167, 83, 0.14);
+        border: 1px solid rgba(226, 167, 83, 0.24);
+        padding: 2px 10px;
+        border-radius: 999px;
       }
 
       /* Battle Story — Original cohesive single-sheet narrative flow on Candlelit Parchment (+50px top & bottom) */

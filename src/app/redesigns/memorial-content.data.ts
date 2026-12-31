@@ -29,6 +29,10 @@ export const MEMORIAL_CONTENT = {
   videoTitle: 'סרט הנצחה — סמ"ש גד (גדי) רחמים ז"ל',
   videoDurationLabel: "27:48",
   videoAspectRatio: "5 / 4",
+  videoDownloadUrl:
+    "https://github.com/Nir-Rax/in-memory-of-Gadi/releases/download/video-v1/gadi-rahamim-memorial-film.mp4",
+  videoDownloadFilename: "gadi-rahamim-memorial-film.mp4",
+  videoDownloadSizeLabel: "218 MB",
   footerText: "תודה על הביקור באתר ההנצחה של גדי רחמים",
 
   highlights: [

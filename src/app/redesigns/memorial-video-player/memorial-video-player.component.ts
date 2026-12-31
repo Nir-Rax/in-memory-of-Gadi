@@ -295,6 +295,23 @@ interface WebkitVideoElement extends HTMLVideoElement {
               </svg>
             </button>
 
+            <a
+              *ngIf="downloadUrl"
+              class="mvp-ctrl-btn"
+              [href]="downloadUrl"
+              [attr.download]="downloadFilename"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="הורדת הסרטון לצפייה אופליין"
+              title="הורדת הסרטון לצפייה אופליין (MP4)"
+            >
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </a>
+
             <button
               type="button"
               class="mvp-ctrl-btn"
@@ -714,6 +731,7 @@ interface WebkitVideoElement extends HTMLVideoElement {
         place-items: center;
         cursor: pointer;
         padding: 0;
+        text-decoration: none;
         transition: background-color 0.18s ease, color 0.18s ease;
       }
 
@@ -860,6 +878,8 @@ export class MemorialVideoPlayerComponent implements OnDestroy {
   @Input() title = "";
   @Input() durationLabel = "";
   @Input() aspectRatio = "5 / 4";
+  @Input() downloadUrl = "";
+  @Input() downloadFilename = "gadi-rahamim-memorial-film.mp4";
 
   @ViewChild("playerShell") playerShellRef?: ElementRef<HTMLDivElement>;
   @ViewChild("videoEl") videoRef?: ElementRef<HTMLVideoElement>;
