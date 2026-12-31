@@ -8,6 +8,8 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -43,3 +45,22 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: dist/out/browser
           cname: gadi-rahamim.co.il
+
+      - name: Ensure offline MP4 release asset
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view video-v1 --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'gadi-rahamim-memorial-film.mp4'; then
+            command -v ffmpeg >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+            ffmpeg -y -i public/video/memorial/stream.m3u8 \
+              -c copy -bsf:a aac_adtstoasc -movflags +faststart \
+              /tmp/gadi-rahamim-memorial-film.mp4
+            if gh release view video-v1 >/dev/null 2>&1; then
+              gh release upload video-v1 /tmp/gadi-rahamim-memorial-film.mp4 --clobber
+            else
+              gh release create video-v1 /tmp/gadi-rahamim-memorial-film.mp4 \
+                --title 'סרט הנצחה — סמ"ש גד (גדי) רחמים ז"ל' \
+                --notes 'קובץ MP4 להורדה וצפייה אופליין של סרטון ההנצחה לזכרו של סמ"ש גד (גדי) רחמים ז"ל (27:48).'
+            fi
+          fi

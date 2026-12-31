@@ -9,17 +9,18 @@ import {
 } from "@angular/core";
 import { CommonModule, isPlatformBrowser } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 import { Subscription } from "rxjs";
 import { MEMORIAL_CONTENT } from "../memorial-content.data";
 import { MemorialCandleService } from "../memorial-candle.service";
 import { Candle } from "../../interfaces/candle.interface";
 import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
+import { MemorialVideoPlayerComponent } from "../memorial-video-player/memorial-video-player.component";
+import { detectTvMode } from "../tv-mode.util";
 
 @Component({
   selector: "app-design-combined",
   standalone: true,
-  imports: [CommonModule, FormsModule, BetaBattleComponent],
+  imports: [CommonModule, FormsModule, BetaBattleComponent, MemorialVideoPlayerComponent],
   template: `
     <div class="cb-root" dir="rtl">
       <!-- Shared SVG Filters & Gradients for Deep Espresso Candlelit Parchment -->
@@ -210,21 +211,39 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
         </div>
       </section>
 
-      <!-- Videos Section (Original centered single Vimeo memorial video in Candlelight cinema frame) -->
+      <!-- Videos Section (Self-hosted HLS memorial video in Candlelight cinema frame) -->
       <section id="cb-videos" class="cb-section cb-section-deep">
         <div class="cb-container">
           <h2 class="cb-section-title">סרטון הנצחה</h2>
           <div class="cb-video-wrap">
             <div class="cb-video-aspect">
-              <iframe
-                [src]="safeVimeoUrl"
-                [title]="content.vimeoTitle"
-                loading="lazy"
-                frameborder="0"
-                allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
-                allowfullscreen
-              ></iframe>
+              <app-memorial-video-player
+                [src]="content.videoHlsUrl"
+                [poster]="content.videoPosterUrl"
+                [title]="content.videoTitle"
+                [durationLabel]="content.videoDurationLabel"
+                [aspectRatio]="content.videoAspectRatio"
+                [downloadUrl]="content.videoDownloadUrl"
+                [downloadFilename]="content.videoDownloadFilename"
+              ></app-memorial-video-player>
             </div>
+          </div>
+          <div class="cb-video-actions">
+            <a
+              class="cb-video-download-btn"
+              [href]="content.videoDownloadUrl"
+              [attr.download]="content.videoDownloadFilename"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>הורדת סרטון ההנצחה לצפייה אופליין</span>
+              <span class="cb-video-download-meta" dir="ltr">MP4 • {{ content.videoDownloadSizeLabel }}</span>
+            </a>
           </div>
         </div>
       </section>
@@ -979,9 +998,9 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
         margin-top: 32px;
       }
 
-      /* Video — Original centered 9-col Vimeo showcase */
+      /* Video — Centered self-hosted HLS memorial showcase */
       .cb-video-wrap {
-        max-width: 920px;
+        max-width: min(920px, calc((100vh - 130px) * 1.25));
         margin: 0 auto;
         padding: 12px;
         border-radius: 16px;
@@ -992,17 +1011,54 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
 
       .cb-video-aspect {
         position: relative;
-        padding-top: 66.67%;
         border-radius: 10px;
         overflow: hidden;
         background: #000;
       }
 
-      .cb-video-aspect iframe {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
+      .cb-video-actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .cb-video-download-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 11px 24px;
+        border-radius: 999px;
+        background: rgba(24, 18, 14, 0.92);
+        border: 1px solid rgba(var(--cb-glow-rgb), 0.38);
+        color: var(--cb-heading);
+        font-size: 0.96rem;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+          box-shadow 0.2s ease, transform 0.2s ease;
+      }
+
+      .cb-video-download-btn:hover,
+      .cb-video-download-btn:focus-visible {
+        background: rgba(33, 25, 18, 0.98);
+        border-color: var(--cb-amber);
+        color: #f6e6c6;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(226, 167, 83, 0.2);
+        transform: translateY(-1px);
+        outline: none;
+      }
+
+      .cb-video-download-meta {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--cb-subtitle);
+        background: rgba(226, 167, 83, 0.14);
+        border: 1px solid rgba(226, 167, 83, 0.24);
+        padding: 2px 10px;
+        border-radius: 999px;
       }
 
       /* Battle Story — Original cohesive single-sheet narrative flow on Candlelit Parchment (+50px top & bottom) */
@@ -1642,7 +1698,6 @@ import { BetaBattleComponent } from "../../beta-battle/beta-battle.component";
 })
 export class DesignCombinedComponent implements OnInit, OnDestroy {
   readonly content = MEMORIAL_CONTENT;
-  safeVimeoUrl: SafeResourceUrl;
   isScrolled = false;
   menuOpen = false;
   showAllPhotos = false;
@@ -1663,11 +1718,9 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
   private sub?: Subscription;
 
   constructor(
-    private sanitizer: DomSanitizer,
     private candleService: MemorialCandleService,
     @Inject(PLATFORM_ID) private platformId: object
   ) {
-    this.safeVimeoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.content.vimeoEmbedUrl);
     afterNextRender(() => {
       this.initBetaMode();
     });
@@ -1677,7 +1730,7 @@ export class DesignCombinedComponent implements OnInit, OnDestroy {
     this.sub = this.candleService.candles$.subscribe((list) => {
       this.candles = list;
     });
-    if (isPlatformBrowser(this.platformId)) {
+    if (isPlatformBrowser(this.platformId) && !detectTvMode().active) {
       this.candleService.ensureLoaded();
     }
   }
